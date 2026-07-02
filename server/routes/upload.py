@@ -3,14 +3,14 @@ import shutil
 import uuid
 from pathlib import Path
 
-from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from ..auth import require_api_key
 from ..config import settings
 from ..models import ChunkedUpload, Video, get_db
-from ..services.transcoder import process_video
+from ..services.queue import transcode_queue
 
 router = APIRouter(prefix="/api/upload", tags=["upload"])
 
@@ -26,7 +26,6 @@ def _safe_ext(filename: str) -> str:
 
 @router.post("")
 async def upload_simple(
-    background_tasks: BackgroundTasks,
     file: UploadFile = File(...),
     title: str = Form(...),
     description: str = Form(""),
@@ -64,7 +63,7 @@ async def upload_simple(
     db.add(video)
     db.commit()
 
-    background_tasks.add_task(process_video, video_id)
+    await transcode_queue.enqueue(video_id)
 
     return {"id": video_id, "status": video.status}
 
@@ -170,7 +169,6 @@ class FinalizePayload(BaseModel):
 @router.post("/finalize")
 async def finalize_upload(
     payload: FinalizePayload,
-    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
     _: None = Depends(require_api_key),
 ):
@@ -237,6 +235,6 @@ async def finalize_upload(
     db.delete(cu)
     db.commit()
 
-    background_tasks.add_task(process_video, video_id)
+    await transcode_queue.enqueue(video_id)
 
     return {"id": video_id, "status": video.status}

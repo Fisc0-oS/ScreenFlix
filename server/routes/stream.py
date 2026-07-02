@@ -8,6 +8,7 @@ from fastapi.responses import FileResponse, Response, StreamingResponse
 from sqlalchemy.orm import Session
 
 from ..models import Video, get_db
+from ..services.queue import transcode_queue
 
 router = APIRouter(prefix="/api/stream", tags=["stream"])
 thumb_router = APIRouter(prefix="/api/thumbnails", tags=["thumbnails"])
@@ -94,13 +95,13 @@ async def stream_direct(video_id: str, request: Request, db: Session = Depends(g
 async def master_playlist(video_id: str, db: Session = Depends(get_db)):
     v = _get_video_or_404(db, video_id)
 
-    if not v.hls_ready or not v.hls_path:
-        # Milestone 2 wires up regeneration here; for now the frontend
-        # falls back to /direct whenever it sees this 202.
-        return Response(status_code=202, content="HLS not ready")
-
-    master_path = Path(v.hls_path) / "master.m3u8"
-    if not master_path.exists():
+    master_path = Path(v.hls_path) / "master.m3u8" if v.hls_path else None
+    if not v.hls_ready or not master_path or not master_path.exists():
+        # Retention (or a not-yet-processed upload) means HLS isn't on disk.
+        # Kick off regeneration and let the frontend fall back to /direct
+        # until this comes back 200.
+        if v.status == "ready":
+            await transcode_queue.enqueue(video_id, kind="hls_only")
         return Response(status_code=202, content="HLS not ready")
 
     _touch_view(db, v)

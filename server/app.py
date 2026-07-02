@@ -1,3 +1,4 @@
+import asyncio
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -8,15 +9,36 @@ from fastapi.staticfiles import StaticFiles
 from .config import settings
 from .models import init_db
 from .routes import stream, upload, videos
+from .services.cleanup import purge_stale_hls
+from .services.queue import transcode_queue
 
 WEB_DIR = Path(__file__).resolve().parent.parent / "web"
+
+RETENTION_INTERVAL_SECONDS = 24 * 3600
+
+
+async def _retention_loop() -> None:
+    while True:
+        try:
+            purged = await asyncio.to_thread(purge_stale_hls)
+            if purged:
+                print(f"[retention] purged HLS for {purged} video(s)")
+        except Exception as exc:  # noqa: BLE001 - keep the loop alive across errors
+            print(f"[retention] error: {exc}")
+        await asyncio.sleep(RETENTION_INTERVAL_SECONDS)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     settings.ensure_dirs()
     init_db()
-    yield
+    transcode_queue.start()
+    retention_task = asyncio.create_task(_retention_loop())
+    try:
+        yield
+    finally:
+        retention_task.cancel()
+        await transcode_queue.stop()
 
 
 app = FastAPI(title="ScreenFlix", lifespan=lifespan)
