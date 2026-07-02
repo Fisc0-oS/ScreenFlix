@@ -1,0 +1,100 @@
+import shutil
+from pathlib import Path
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy.orm import Session
+
+from ..auth import require_api_key
+from ..models import Video, get_db
+
+router = APIRouter(prefix="/api/videos", tags=["videos"])
+
+
+def _serialize(v: Video) -> dict:
+    return {
+        "id": v.id,
+        "title": v.title,
+        "description": v.description,
+        "tags": [t for t in (v.tags or "").split(",") if t],
+        "original_filename": v.original_filename,
+        "file_size": v.file_size,
+        "duration": v.duration,
+        "width": v.width,
+        "height": v.height,
+        "fps": v.fps,
+        "codec": v.codec,
+        "bitrate": v.bitrate,
+        "hls_ready": v.hls_ready,
+        "status": v.status,
+        "view_count": v.view_count,
+        "last_viewed_at": v.last_viewed_at.isoformat() if v.last_viewed_at else None,
+        "created_at": v.created_at.isoformat() if v.created_at else None,
+        "updated_at": v.updated_at.isoformat() if v.updated_at else None,
+    }
+
+
+@router.get("")
+async def list_videos(
+    page: int = Query(1, ge=1),
+    limit: int = Query(24, ge=1, le=100),
+    search: str | None = None,
+    tag: str | None = None,
+    db: Session = Depends(get_db),
+):
+    q = db.query(Video).filter(Video.status == "ready")
+    if search:
+        q = q.filter(Video.title.ilike(f"%{search}%"))
+    if tag:
+        q = q.filter(Video.tags.ilike(f"%{tag}%"))
+
+    total = q.count()
+    items = (
+        q.order_by(Video.created_at.desc())
+        .offset((page - 1) * limit)
+        .limit(limit)
+        .all()
+    )
+    return {
+        "page": page,
+        "limit": limit,
+        "total": total,
+        "items": [_serialize(v) for v in items],
+    }
+
+
+@router.get("/{video_id}")
+async def get_video(video_id: str, db: Session = Depends(get_db)):
+    v = db.get(Video, video_id)
+    if not v:
+        raise HTTPException(404, "Video not found")
+    return _serialize(v)
+
+
+@router.get("/{video_id}/status")
+async def get_video_status(video_id: str, db: Session = Depends(get_db)):
+    v = db.get(Video, video_id)
+    if not v:
+        raise HTTPException(404, "Video not found")
+    return {"id": v.id, "status": v.status, "hls_ready": v.hls_ready}
+
+
+@router.delete("/{video_id}")
+async def delete_video(
+    video_id: str,
+    db: Session = Depends(get_db),
+    _: None = Depends(require_api_key),
+):
+    v = db.get(Video, video_id)
+    if not v:
+        raise HTTPException(404, "Video not found")
+
+    if v.file_path:
+        Path(v.file_path).unlink(missing_ok=True)
+    if v.hls_path:
+        shutil.rmtree(v.hls_path, ignore_errors=True)
+    if v.thumbnail_path:
+        Path(v.thumbnail_path).unlink(missing_ok=True)
+
+    db.delete(v)
+    db.commit()
+    return {"deleted": video_id}

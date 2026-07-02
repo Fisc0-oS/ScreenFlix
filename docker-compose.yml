@@ -1,0 +1,41 @@
+services:
+  server:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    env_file:
+      - .env
+    environment:
+      STORAGE_ROOT: /srv/videos
+      MEDIAMTX_API_URL: http://mediamtx:9997
+    ports:
+      - "8000:8000"
+    volumes:
+      - videos_data:/srv/videos
+    depends_on:
+      - mediamtx
+    restart: unless-stopped
+
+  mediamtx:
+    image: bluenviron/mediamtx:1.19.2
+    env_file:
+      - .env
+    environment:
+      # ${VAR} substitution doesn't work inside authInternalUsers (mediamtx
+      # bug #5133), so credentials are injected via its MTX_ env var override
+      # mechanism instead. Index 1 = the publish-only user in mediamtx.yml.
+      MTX_AUTHINTERNALUSERS_1_USER: ${RTMP_PUBLISH_USER}
+      MTX_AUTHINTERNALUSERS_1_PASS: ${RTMP_PUBLISH_PASS}
+    volumes:
+      - ./mediamtx.yml:/mediamtx.yml:ro
+    ports:
+      - "1935:1935"   # RTMP publish (LAN)
+      - "8888:8888"   # HLS output (LAN)
+      # The 9997 admin API is intentionally NOT published: it's only used by
+      # the "server" container over the compose network (MEDIAMTX_API_URL).
+      # Uncomment below if you need to hit it directly for debugging.
+      # - "9997:9997"
+    restart: unless-stopped
+
+volumes:
+  videos_data:
