@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ScreenFlix - Video Player</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .icon-fill {
+            font-variation-settings: 'FILL' 1;
+        }
+        /* Custom scrollbar for webkit */
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "tertiary": "#c6c4df",
+                        "on-primary-fixed-variant": "#91002b",
+                        "on-secondary-fixed": "#20005f",
+                        "secondary-container": "#5203d5",
+                        "on-secondary-fixed-variant": "#4f00d0",
+                        "error-container": "#93000a",
+                        "surface-container": "#1f1f26",
+                        "tertiary-fixed-dim": "#c6c4df",
+                        "on-primary-fixed": "#40000e",
+                        "tertiary-container": "#908ea8",
+                        "surface-variant": "#34343c",
+                        "outline-variant": "#5a4042",
+                        "on-primary": "#67001c",
+                        "on-primary-container": "#5b0017",
+                        "inverse-on-surface": "#303038",
+                        "on-error-container": "#ffdad6",
+                        "outline": "#a9898a",
+                        "secondary-fixed": "#e8deff",
+                        "surface-container-high": "#2a2931",
+                        "surface": "#13131a",
+                        "on-secondary": "#370096",
+                        "surface-container-lowest": "#0e0e15",
+                        "primary-container": "#fc536d",
+                        "on-background": "#e4e1ec",
+                        "surface-tint": "#ffb2b7",
+                        "primary-fixed-dim": "#ffb2b7",
+                        "on-tertiary": "#2f2e43",
+                        "on-tertiary-container": "#28283c",
+                        "surface-bright": "#393841",
+                        "error": "#ffb4ab",
+                        "surface-container-low": "#1b1b22",
+                        "secondary": "#cdbdff",
+                        "inverse-primary": "#b71d3f",
+                        "primary": "#ffb2b7",
+                        "on-surface-variant": "#e2bebf",
+                        "on-error": "#690005",
+                        "background": "#13131a",
+                        "inverse-surface": "#e4e1ec",
+                        "secondary-fixed-dim": "#cdbdff",
+                        "surface-container-highest": "#34343c",
+                        "tertiary-fixed": "#e2e0fc",
+                        "primary-fixed": "#ffdadb",
+                        "on-tertiary-fixed": "#1a1a2e",
+                        "on-secondary-container": "#c0acff",
+                        "on-tertiary-fixed-variant": "#45455b",
+                        "on-surface": "#e4e1ec",
+                        "surface-dim": "#13131a"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "container-max": "1440px",
+                        "stack-lg": "32px",
+                        "stack-sm": "8px",
+                        "gutter": "24px",
+                        "margin-desktop": "64px",
+                        "section-gap": "80px",
+                        "stack-md": "16px",
+                        "margin-mobile": "20px"
+                    },
+                    "fontFamily": {
+                        "body-md": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "label-sm": ["Inter"],
+                        "headline-lg-mobile": ["Space Grotesk"],
+                        "headline-md": ["Space Grotesk"],
+                        "headline-lg": ["Space Grotesk"],
+                        "display-lg": ["Space Grotesk"]
+                    },
+                    "fontSize": {
+                        "body-md": ["16px", { "lineHeight": "1.5", "fontWeight": "400" }],
+                        "body-lg": ["18px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                        "label-sm": ["12px", { "lineHeight": "1", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "headline-lg-mobile": ["32px", { "lineHeight": "1.2", "fontWeight": "600" }],
+                        "headline-md": ["24px", { "lineHeight": "1.3", "fontWeight": "500" }],
+                        "headline-lg": ["40px", { "lineHeight": "1.2", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "display-lg": ["64px", { "lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface-container-lowest text-on-surface font-body-md antialiased overflow-x-hidden w-full max-w-md mx-auto relative h-[884px] flex flex-col">
+<!-- Sticky Header (Close Button) - Task Focused Subpage -->
+<header class="absolute top-0 left-0 w-full z-40 p-4 flex justify-start bg-gradient-to-b from-black/80 to-transparent">
+<button class="w-10 h-10 rounded-full bg-surface-container/50 backdrop-blur-md border border-white/10 flex items-center justify-center text-on-surface hover:bg-white/10 transition-colors">
+<span class="material-symbols-outlined">close</span>
+</button>
+</header>
+<!-- 16:9 Video Player Area -->
+<section class="relative w-full aspect-video bg-black z-30 group shrink-0">
+<!-- Video Poster -->
+<img alt="Video thumbnail" class="w-full h-full object-cover opacity-80" data-alt="A cinematic 4K resolution still frame of a futuristic cyberpunk city at night. Neon lights in vibrant pinks and electric blues reflect off rain-slicked dark asphalt. High contrast, moody atmospheric lighting, towering skyscrapers with glowing holograms. Premium light-based aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBE9MSep0TiThxqHrPC8ohMzQ-kWIgeUNOM66jm3jh5pasa5L-UEtDpAl_qe1L_2meXUdI-A-xE3wcZjuDlt9n5u3KOnPZ9h1KCWtu-MbyubhjbQsrt-6tamrPbW5EqKqRSMtNM2lQLrhz6utK5TnpLrl9cen41E37cbUeFPyyFwmgEtZAfL-nt9-UP1mPAjppcSryu3f23ww6EGrYyKRCtVNr8ADkq2xFiKHEp-DTJNIa1FK1to7-KjklL3mRV4UVLvwQD9NNjtqmU"/>
+<!-- Glassmorphic Overlay Controls -->
+<div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/30 flex flex-col justify-between p-4 opacity-100 transition-opacity duration-300">
+<!-- Top empty space to push controls down -->
+<div></div>
+<!-- Center Play Button -->
+<button class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 rounded-full bg-primary-container/80 backdrop-blur-md flex items-center justify-center text-white shadow-[0_0_32px_rgba(252,83,109,0.4)] hover:scale-110 transition-transform">
+<span class="material-symbols-outlined icon-fill text-4xl ml-1">play_arrow</span>
+</button>
+<!-- Bottom Control Bar -->
+<div class="flex flex-col gap-2 w-full">
+<!-- Timeline -->
+<div class="w-full h-1 bg-white/20 rounded-full relative overflow-hidden cursor-pointer">
+<div class="absolute top-0 left-0 h-full w-1/3 bg-primary-container shadow-[0_0_10px_rgba(252,83,109,0.8)]"></div>
+</div>
+<!-- Control Icons -->
+<div class="flex justify-between items-center text-white/80">
+<div class="flex items-center gap-4">
+<span class="font-label-sm text-label-sm tracking-wider">12:04 / 45:20</span>
+</div>
+<div class="flex items-center gap-3">
+<!-- Quality Settings Trigger -->
+<button class="hover:text-primary-container transition-colors">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<button class="hover:text-white transition-colors">
+<span class="material-symbols-outlined">fullscreen</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Scrollable Content Area -->
+<main class="flex-1 overflow-y-auto pb-32">
+<!-- Content Info Section -->
+<section class="p-margin-mobile flex flex-col gap-stack-md relative">
+<!-- Decorative Glow -->
+<div class="absolute top-0 left-1/2 -translate-x-1/2 w-[200px] h-[100px] bg-primary-container/10 blur-[60px] rounded-full pointer-events-none"></div>
+<!-- Title -->
+<h1 class="font-headline-md text-headline-md text-on-surface leading-tight relative z-10">
+                Neon Genesis: Cyberpunk City Walkthrough 4K
+            </h1>
+<!-- Meta Row -->
+<div class="flex items-center gap-4 text-on-surface-variant font-label-sm text-label-sm opacity-80">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">visibility</span>
+<span>1.2M</span>
+</div>
+<div class="w-1 h-1 rounded-full bg-white/20"></div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">calendar_month</span>
+<span>Oct 24</span>
+</div>
+</div>
+<!-- Tag Pills -->
+<div class="flex flex-wrap gap-2 pt-2">
+<span class="px-3 py-1 rounded-full border border-primary-container text-primary-container font-label-sm text-label-sm bg-primary-container/10 backdrop-blur-sm shadow-[0_0_15px_rgba(252,83,109,0.1)]">Gaming</span>
+<span class="px-3 py-1 rounded-full border border-primary-container text-primary-container font-label-sm text-label-sm bg-primary-container/10 backdrop-blur-sm">4K HDR</span>
+<span class="px-3 py-1 rounded-full border border-primary-container text-primary-container font-label-sm text-label-sm bg-primary-container/10 backdrop-blur-sm">Exploration</span>
+</div>
+</section>
+<!-- Description Section -->
+<section class="px-margin-mobile pb-margin-mobile">
+<div class="bg-surface-container-low/50 backdrop-blur-md rounded-xl p-4 border border-white/5">
+<p class="font-body-md text-body-md text-on-surface-variant line-clamp-2">
+                    Experience the breathtaking visuals of Night City in this uncompressed 4K HDR walkthrough. We explore the deep alleys, neon-lit skyways, and hidden architectural marvels of the cyberpunk metropolis.
+                </p>
+<button class="mt-2 text-on-surface font-label-sm text-label-sm hover:text-primary-container transition-colors">
+                    Show more
+                </button>
+</div>
+</section>
+<!-- Actions Row -->
+<section class="px-margin-mobile pb-section-gap flex justify-between items-center gap-4">
+<button class="flex-1 flex flex-col items-center gap-2 py-3 rounded-xl bg-surface-container-low/30 border border-white/5 hover:bg-white/5 transition-colors">
+<span class="material-symbols-outlined text-on-surface">download</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Download</span>
+</button>
+<button class="flex-1 flex flex-col items-center gap-2 py-3 rounded-xl bg-surface-container-low/30 border border-white/5 hover:bg-white/5 transition-colors">
+<span class="material-symbols-outlined text-on-surface">share</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Share</span>
+</button>
+<button class="flex-1 flex flex-col items-center gap-2 py-3 rounded-xl border border-primary-container bg-primary-container/5 hover:bg-primary-container/10 transition-colors shadow-[0_0_15px_rgba(252,83,109,0.15)] group">
+<span class="material-symbols-outlined text-primary-container group-hover:scale-110 transition-transform">delete</span>
+<span class="font-label-sm text-label-sm text-primary-container">Delete</span>
+</button>
+</section>
+<!-- Recommendations -->
+<section class="px-margin-mobile pb-margin-desktop flex flex-col gap-stack-md">
+<h2 class="font-headline-md text-headline-md text-on-surface">More recordings</h2>
+<div class="flex flex-col gap-3">
+<!-- Rec Card 1 -->
+<div class="flex gap-3 bg-surface-container-low/30 backdrop-blur-md border border-white/5 rounded-xl p-2 hover:bg-white/5 hover:border-white/10 transition-all duration-300">
+<div class="w-32 aspect-video rounded-lg overflow-hidden shrink-0 relative">
+<img class="w-full h-full object-cover" data-alt="Cinematic still of a dark, rain-soaked alleyway lit by an intense crimson neon sign. High contrast, atmospheric fog, deep shadows, premium glassmorphism aesthetic context." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBGb3u8TFkf9kdjBBVsagfjEY7PicYV6M0GcWOm-l1m8WU-c_qhKlt87Z0l14DTAJdYA5r9ZA9zCfSMcrv3tSF5oFsi87Km-usWsH2ZlNBoAph4U-BlCiIg7oIr4MrAYPRZysY3y5yJIJaYksKcFX-45qNL0tLbXwaBcQgH0bCa3Ipw_rcTcSbcFSEGs8wz07QsHazliGff3c0zF-qAlSinhnCco_1bJbZB3xfEDelqVCE4PsXwx_30kDalJ7xvpmZ41ISr-3tVNR1L"/>
+<div class="absolute bottom-1 right-1 bg-black/80 px-1.5 py-0.5 rounded text-[10px] font-label-sm text-white">18:40</div>
+</div>
+<div class="flex flex-col justify-center gap-1 overflow-hidden">
+<h3 class="font-body-md text-[14px] leading-tight text-on-surface truncate">Crimson Alley Ambience</h3>
+<span class="font-label-sm text-[11px] text-on-surface-variant opacity-70">2 days ago • 840K views</span>
+</div>
+</div>
+<!-- Rec Card 2 -->
+<div class="flex gap-3 bg-surface-container-low/30 backdrop-blur-md border border-white/5 rounded-xl p-2 hover:bg-white/5 hover:border-white/10 transition-all duration-300">
+<div class="w-32 aspect-video rounded-lg overflow-hidden shrink-0 relative">
+<img class="w-full h-full object-cover" data-alt="High quality render of a futuristic sports car speeding through a tunnel of light. Intense motion blur, glowing neon streaks, sleek metallic surfaces, cinematic lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCtiTPvTSfLOhj2YwfxXvwAyDTZ4y13sd4KxlatzM5DzSlonR_vp5EDeTR3Hn8vMWOPZMEQwl8afM6k97OXl0078iy1jUmLmwit4oNbRiBExnbsRv_EgMRk1Mb0CId8ybzbhX9uB8S3P-O01_hJcDYuS9UawgZtOu3kD5ert1D24_0P2FLkgLm54BNjH3MaxwLHBpnvOcb8kCAHySXDh0pr57bnyPmstSaVTndYTzP124tbTI202Q4_1B4Lui8rE2bYlY7Zxh-hxvjG"/>
+<div class="absolute bottom-1 right-1 bg-black/80 px-1.5 py-0.5 rounded text-[10px] font-label-sm text-white">05:12</div>
+</div>
+<div class="flex flex-col justify-center gap-1 overflow-hidden">
+<h3 class="font-body-md text-[14px] leading-tight text-on-surface truncate">Light Speed Tunnel Run</h3>
+<span class="font-label-sm text-[11px] text-on-surface-variant opacity-70">1 week ago • 2.1M views</span>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Quality Selection Bottom Sheet -->
+<!-- Note: Positioning absolute to the viewport bottom for demonstration as requested by the prompt to "show options" -->
+<div class="fixed inset-x-0 bottom-0 z-50 transform translate-y-0 transition-transform duration-300 max-w-md mx-auto">
+<!-- Backdrop -->
+<div class="absolute inset-0 -top-[884px] bg-black/40 backdrop-blur-sm -z-10 pointer-events-none"></div>
+<!-- Sheet Content -->
+<div class="bg-surface-container/95 backdrop-blur-2xl rounded-t-[24px] border-t border-white/10 p-6 flex flex-col gap-6 shadow-[0_-10px_40px_rgba(0,0,0,0.5)]">
+<!-- Drag Handle -->
+<div class="w-12 h-1.5 bg-white/20 rounded-full mx-auto -mt-2 mb-2"></div>
+<div class="flex items-center justify-between">
+<h3 class="font-headline-md text-[20px] text-on-surface">Video Quality</h3>
+<button class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-on-surface-variant hover:text-on-surface">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<div class="flex flex-col gap-2">
+<!-- Option: Auto -->
+<button class="flex items-center justify-between p-4 rounded-xl bg-surface-container-low/50 hover:bg-white/5 transition-colors border border-transparent">
+<span class="font-body-md text-on-surface">Auto (Recommended)</span>
+<span class="material-symbols-outlined text-on-surface-variant opacity-0">check</span>
+</button>
+<!-- Option: 1080p -->
+<button class="flex items-center justify-between p-4 rounded-xl bg-primary-container/10 border border-primary-container/30 hover:bg-primary-container/20 transition-colors shadow-[0_0_15px_rgba(252,83,109,0.05)]">
+<div class="flex items-center gap-2">
+<span class="font-body-md text-primary-container font-medium">1080p Premium</span>
+</div>
+<span class="material-symbols-outlined text-primary-container icon-fill">check_circle</span>
+</button>
+<!-- Option: 480p -->
+<button class="flex items-center justify-between p-4 rounded-xl bg-surface-container-low/50 hover:bg-white/5 transition-colors border border-transparent">
+<span class="font-body-md text-on-surface">480p Data Saver</span>
+<span class="material-symbols-outlined text-on-surface-variant opacity-0">check</span>
+</button>
+<!-- Option: 4K -->
+<button class="flex items-center justify-between p-4 rounded-xl bg-surface-container-low/50 hover:bg-white/5 transition-colors border border-transparent">
+<div class="flex items-center gap-2">
+<span class="font-body-md text-on-surface">Original 4K</span>
+<span class="px-1.5 py-0.5 rounded bg-white/10 text-[10px] font-label-sm text-on-surface-variant">HDR</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant opacity-0">check</span>
+</button>
+</div>
+</div>
+</div>
+</body></html>

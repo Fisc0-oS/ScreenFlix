@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ScreenFlix - Upload</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=Inter:wght@400;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary-container": "#5203d5",
+                        "on-surface-variant": "#e2bebf",
+                        "on-tertiary-fixed": "#1a1a2e",
+                        "primary": "#ffb2b7",
+                        "on-primary-fixed": "#40000e",
+                        "primary-fixed-dim": "#ffb2b7",
+                        "error": "#ffb4ab",
+                        "surface-container-lowest": "#0e0e15",
+                        "on-tertiary-fixed-variant": "#45455b",
+                        "surface-container-highest": "#34343c",
+                        "tertiary-fixed-dim": "#c6c4df",
+                        "on-primary": "#67001c",
+                        "on-error": "#690005",
+                        "inverse-primary": "#b71d3f",
+                        "surface": "#13131a",
+                        "primary-container": "#fc536d",
+                        "secondary-fixed-dim": "#cdbdff",
+                        "outline": "#a9898a",
+                        "inverse-surface": "#e4e1ec",
+                        "surface-variant": "#34343c",
+                        "tertiary-fixed": "#e2e0fc",
+                        "on-error-container": "#ffdad6",
+                        "inverse-on-surface": "#303038",
+                        "on-secondary": "#370096",
+                        "tertiary": "#c6c4df",
+                        "background": "#13131a",
+                        "surface-dim": "#13131a",
+                        "on-primary-container": "#5b0017",
+                        "on-surface": "#e4e1ec",
+                        "surface-container-low": "#1b1b22",
+                        "on-primary-fixed-variant": "#91002b",
+                        "on-tertiary": "#2f2e43",
+                        "outline-variant": "#5a4042",
+                        "secondary-fixed": "#e8deff",
+                        "on-tertiary-container": "#28283c",
+                        "surface-container": "#1f1f26",
+                        "on-secondary-container": "#c0acff",
+                        "surface-bright": "#393841",
+                        "on-secondary-fixed-variant": "#4f00d0",
+                        "primary-fixed": "#ffdadb",
+                        "on-secondary-fixed": "#20005f",
+                        "error-container": "#93000a",
+                        "surface-container-high": "#2a2931",
+                        "secondary": "#cdbdff",
+                        "on-background": "#e4e1ec",
+                        "surface-tint": "#ffb2b7",
+                        "tertiary-container": "#908ea8"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "stack-sm": "8px",
+                        "section-gap": "80px",
+                        "stack-md": "16px",
+                        "stack-lg": "32px",
+                        "margin-mobile": "20px",
+                        "container-max": "1440px",
+                        "margin-desktop": "64px",
+                        "gutter": "24px"
+                    },
+                    "fontFamily": {
+                        "headline-md": ["Space Grotesk"],
+                        "headline-lg-mobile": ["Space Grotesk"],
+                        "label-sm": ["Inter"],
+                        "body-md": ["Inter"],
+                        "headline-lg": ["Space Grotesk"],
+                        "body-lg": ["Inter"],
+                        "display-lg": ["Space Grotesk"]
+                    },
+                    "fontSize": {
+                        "headline-md": ["24px", { "lineHeight": "1.3", "fontWeight": "500" }],
+                        "headline-lg-mobile": ["32px", { "lineHeight": "1.2", "fontWeight": "600" }],
+                        "label-sm": ["12px", { "lineHeight": "1", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "body-md": ["16px", { "lineHeight": "1.5", "fontWeight": "400" }],
+                        "headline-lg": ["40px", { "lineHeight": "1.2", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "body-lg": ["18px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                        "display-lg": ["64px", { "lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: theme('colors.surface');
+            color: theme('colors.on-surface');
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        .glass-panel {
+            background: rgba(31, 31, 38, 0.6);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        
+        .glass-input {
+            background: rgba(31, 31, 38, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            transition: all 0.3s ease;
+        }
+        
+        .glass-input:focus {
+            border-color: theme('colors.primary-container');
+            box-shadow: 0 0 20px rgba(252, 83, 109, 0.2);
+            outline: none;
+        }
+        
+        .coral-glow {
+            box-shadow: 0 0 32px rgba(252, 83, 109, 0.2);
+        }
+        
+        .dashed-upload {
+            border: 2px dashed theme('colors.primary-container');
+            background: rgba(252, 83, 109, 0.05);
+            transition: all 0.3s ease;
+        }
+        
+        .dashed-upload:active {
+            background: rgba(252, 83, 109, 0.1);
+            transform: scale(0.98);
+        }
+        
+        .progress-gradient {
+            background: linear-gradient(90deg, #E94560, theme('colors.primary-container'));
+        }
+        
+        .btn-primary {
+            background-color: #E94560;
+            color: white;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            box-shadow: 0 0 15px #E94560;
+        }
+        
+        /* Custom scrollbar for webkit */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="min-h-screen flex flex-col relative overflow-x-hidden">
+<!-- Background Atmosphere -->
+<div class="fixed inset-0 pointer-events-none z-0">
+<div class="absolute top-0 left-0 w-full h-1/2 bg-gradient-to-b from-primary-container/10 to-transparent opacity-50"></div>
+<div class="absolute bottom-0 right-0 w-3/4 h-3/4 bg-primary-container/5 rounded-full blur-[100px]"></div>
+</div>
+<!-- Header (Transactional - No Global Nav) -->
+<header class="glass-panel sticky top-0 z-50 flex items-center justify-between px-margin-mobile h-16 border-b-0 shadow-none">
+<button aria-label="Go back" class="flex items-center justify-center w-10 h-10 rounded-full hover:bg-white/10 transition-colors text-on-surface">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">arrow_back</span>
+</button>
+<h1 class="font-headline-md text-headline-md text-on-surface absolute left-1/2 -translate-x-1/2 whitespace-nowrap">Upload Recording</h1>
+<div class="w-10"></div> <!-- Spacer for centering -->
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-grow z-10 px-margin-mobile pt-stack-md pb-[120px] max-w-2xl mx-auto w-full flex flex-col gap-stack-lg">
+<!-- Upload Zone -->
+<section>
+<div class="dashed-upload rounded-xl h-48 flex flex-col items-center justify-center cursor-pointer coral-glow">
+<span class="material-symbols-outlined text-primary-container text-5xl mb-stack-sm" style="font-variation-settings: 'FILL' 0;">cloud_upload</span>
+<p class="font-body-md text-body-md text-on-surface-variant">Tap to choose a video</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant/50 mt-2">MP4, MOV up to 4GB</p>
+</div>
+</section>
+<!-- Upload Status (Visible State) -->
+<section class="glass-panel rounded-xl p-stack-md">
+<div class="flex justify-between items-end mb-stack-sm">
+<div>
+<h3 class="font-body-md text-body-md text-on-surface truncate max-w-[200px]">gameplay_session_04.mp4</h3>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-1">chunk 14 / 52</p>
+</div>
+<div class="text-right">
+<span class="font-headline-md text-headline-md text-primary-container">45%</span>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-1">12.4 MB/s</p>
+</div>
+</div>
+<!-- Progress Bar -->
+<div class="w-full bg-surface-container-highest rounded-full h-2 mt-stack-md overflow-hidden">
+<div class="progress-gradient h-2 rounded-full" style="width: 45%"></div>
+</div>
+</section>
+<!-- Form Fields -->
+<section class="flex flex-col gap-stack-md">
+<div class="flex flex-col gap-2">
+<label class="font-label-sm text-label-sm text-on-surface-variant" for="title">Title</label>
+<input class="glass-input w-full rounded-lg px-4 py-3 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/50" id="title" placeholder="Enter an epic title" type="text"/>
+</div>
+<div class="flex flex-col gap-2">
+<label class="font-label-sm text-label-sm text-on-surface-variant" for="description">Description</label>
+<textarea class="glass-input w-full rounded-lg px-4 py-3 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/50 resize-none" id="description" placeholder="What happens in this recording?" rows="4"></textarea>
+</div>
+<div class="flex flex-col gap-2">
+<label class="font-label-sm text-label-sm text-on-surface-variant" for="tags">Tags</label>
+<div class="glass-input w-full rounded-lg px-4 py-3 min-h-[52px] flex flex-wrap gap-2 items-center">
+<!-- Example Chip -->
+<div class="bg-surface-container-highest border border-white/10 rounded-full px-3 py-1 flex items-center gap-1">
+<span class="font-label-sm text-label-sm text-on-surface">Gameplay</span>
+<span class="material-symbols-outlined text-[14px] cursor-pointer text-on-surface-variant hover:text-primary-container" style="font-variation-settings: 'FILL' 0;">close</span>
+</div>
+<input class="bg-transparent border-none outline-none flex-grow font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/50 min-w-[100px] p-0 focus:ring-0" id="tags" placeholder="Add a tag..." type="text"/>
+</div>
+</div>
+</section>
+</main>
+<!-- Sticky Footer CTA -->
+<footer class="fixed bottom-0 left-0 w-full glass-panel border-t border-white/10 p-margin-mobile z-50">
+<div class="max-w-2xl mx-auto">
+<button class="w-full btn-primary rounded-xl py-4 font-headline-md text-headline-md text-white flex items-center justify-center gap-2">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">publish</span>
+                Upload to Server
+            </button>
+</div>
+</footer>
+</body></html>

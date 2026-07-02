@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ScreenFlix - Library</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=Inter:wght@400;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-error-container": "#ffdad6",
+                        "surface-bright": "#393841",
+                        "surface-container-highest": "#34343c",
+                        "background": "#13131a",
+                        "error-container": "#93000a",
+                        "on-secondary": "#370096",
+                        "secondary": "#cdbdff",
+                        "on-tertiary-fixed": "#1a1a2e",
+                        "on-tertiary": "#2f2e43",
+                        "outline-variant": "#5a4042",
+                        "on-secondary-container": "#c0acff",
+                        "on-secondary-fixed-variant": "#4f00d0",
+                        "on-background": "#e4e1ec",
+                        "tertiary-fixed-dim": "#c6c4df",
+                        "secondary-fixed": "#e8deff",
+                        "surface-container-low": "#1b1b22",
+                        "outline": "#a9898a",
+                        "surface-tint": "#ffb2b7",
+                        "primary-fixed-dim": "#ffb2b7",
+                        "inverse-surface": "#e4e1ec",
+                        "surface-container-lowest": "#0e0e15",
+                        "surface-variant": "#34343c",
+                        "on-primary": "#67001c",
+                        "on-surface": "#e4e1ec",
+                        "on-surface-variant": "#e2bebf",
+                        "surface-container-high": "#2a2931",
+                        "on-tertiary-fixed-variant": "#45455b",
+                        "inverse-primary": "#b71d3f",
+                        "surface-container": "#1f1f26",
+                        "error": "#ffb4ab",
+                        "on-error": "#690005",
+                        "secondary-fixed-dim": "#cdbdff",
+                        "surface-dim": "#13131a",
+                        "surface": "#13131a",
+                        "tertiary": "#c6c4df",
+                        "primary-fixed": "#ffdadb",
+                        "primary": "#ffb2b7",
+                        "on-primary-fixed-variant": "#91002b",
+                        "inverse-on-surface": "#303038",
+                        "on-primary-container": "#5b0017",
+                        "secondary-container": "#5203d5",
+                        "tertiary-fixed": "#e2e0fc",
+                        "on-primary-fixed": "#40000e",
+                        "tertiary-container": "#908ea8",
+                        "on-secondary-fixed": "#20005f",
+                        "on-tertiary-container": "#28283c",
+                        "primary-container": "#fc536d"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "stack-md": "16px",
+                        "margin-mobile": "20px",
+                        "section-gap": "80px",
+                        "stack-lg": "32px",
+                        "stack-sm": "8px",
+                        "container-max": "1440px",
+                        "margin-desktop": "64px",
+                        "gutter": "24px"
+                    },
+                    "fontFamily": {
+                        "headline-lg": ["Space Grotesk"],
+                        "body-md": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "headline-md": ["Space Grotesk"],
+                        "headline-lg-mobile": ["Space Grotesk"],
+                        "label-sm": ["Inter"],
+                        "display-lg": ["Space Grotesk"]
+                    },
+                    "fontSize": {
+                        "headline-lg": ["40px", { "lineHeight": "1.2", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "body-md": ["16px", { "lineHeight": "1.5", "fontWeight": "400" }],
+                        "body-lg": ["18px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                        "headline-md": ["24px", { "lineHeight": "1.3", "fontWeight": "500" }],
+                        "headline-lg-mobile": ["32px", { "lineHeight": "1.2", "fontWeight": "600" }],
+                        "label-sm": ["12px", { "lineHeight": "1", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "display-lg": ["64px", { "lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: #0B0B12;
+            background-image: radial-gradient(circle at 50% 0%, rgba(252, 83, 109, 0.15) 0%, transparent 50%);
+            background-attachment: fixed;
+        }
+        .glass-panel {
+            background: rgba(19, 19, 26, 0.4);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .glow-hover:hover {
+            box-shadow: 0 0 32px rgba(233, 69, 96, 0.2);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+        .live-pulse {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(124, 77, 255, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(124, 77, 255, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(124, 77, 255, 0); }
+        }
+        .live-border-anim {
+            background: linear-gradient(90deg, #7C4DFF, #fc536d, #7C4DFF);
+            background-size: 200% 200%;
+            animation: gradientMove 3s ease infinite;
+            padding: 2px;
+            border-radius: 16px;
+        }
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .search-pill {
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            z-index: 60;
+        }
+    </style>
+</head>
+<body class="text-on-surface font-body-md min-h-screen">
+<!-- TopNavBar (Shared Component) -->
+<nav class="bg-surface/80 dark:bg-surface/80 backdrop-blur-xl font-body-md text-body-md font-headline-md text-headline-md fixed top-0 w-full z-50 border-b border-white/10 shadow-none flex justify-between items-center h-20 px-margin-desktop max-w-container-max mx-auto">
+<!-- Brand Logo -->
+<div class="font-headline-md text-headline-md font-bold text-primary flex items-center gap-2">
+<span class="material-symbols-outlined" data-icon="videocam" style="font-variation-settings: 'FILL' 1;">videocam</span>
+            ScreenFlix
+        </div>
+<!-- Navigation Links (Desktop) -->
+<div class="hidden md:flex gap-8">
+<a class="text-primary font-bold border-b-2 border-primary pb-1 hover:bg-white/5 transition-all duration-300 scale-95 active:scale-90 transition-transform" href="#">Library</a>
+<a class="text-on-surface-variant hover:text-on-surface transition-colors hover:bg-white/5 transition-all duration-300 scale-95 active:scale-90 transition-transform" href="#">Live</a>
+<a class="text-on-surface-variant hover:text-on-surface transition-colors hover:bg-white/5 transition-all duration-300 scale-95 active:scale-90 transition-transform" href="#">Upload</a>
+</div>
+<!-- Search Pill (Sticky Center - Modified position based on instructions) -->
+<div class="absolute left-1/2 transform -translate-x-1/2 flex items-center glass-panel rounded-full px-4 py-2 search-pill focus-within:border-primary focus-within:shadow-[0_0_15px_rgba(233,69,96,0.5)] transition-all duration-300">
+<span class="material-symbols-outlined text-on-surface-variant mr-2" data-icon="search">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-on-surface placeholder-on-surface-variant w-48 lg:w-64 outline-none font-body-md text-body-md" placeholder="Search..." type="text"/>
+</div>
+<!-- Profile Avatar & Actions -->
+<div class="flex items-center gap-4">
+<img alt="User profile avatar" class="w-10 h-10 rounded-full object-cover border border-white/10 hover:border-white/40 transition-colors" data-alt="A cinematic, high-quality profile avatar of a tech-savvy user in a moody, neon-lit environment. The lighting features deep atmospheric darks with subtle hot coral and electric violet rim lights reflecting off the character's futuristic jacket. The image has a slick, glassmorphic aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB70iuGJsgbTk0s_lR925Rg42hm5ao_JGodO_it_RqqNkXXdz39z5EBZYBPVbpx64FyQUNNi6Ekj_hFc97hGrJAMP5z8x3x5HLJEAG9Bkwth_hwu2lFsPECStVCWig0wmO6impW7plU2WTusDvNvWceZeHDHvj28MVKO2nm_o9JInI0ZB2EDBJCmEqBkIKO4Wo8zC8Tsy3IdB882RpMBgz82pJosGI4dlcGKo7hTYEfQN1oDDefjSXNONd60kLMbxzeMuzlUpA9YNXo"/>
+</div>
+</nav>
+<!-- Main Content Canvas -->
+<main class="pt-32 pb-20 px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto space-y-section-gap">
+<!-- LIVE NOW Section -->
+<section>
+<h2 class="font-headline-md text-headline-md mb-stack-lg flex items-center gap-2">
+<span class="material-symbols-outlined text-[#7C4DFF]" data-icon="sensors" style="font-variation-settings: 'FILL' 1;">sensors</span>
+                Live Now
+            </h2>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
+<!-- Live Card 1 -->
+<div class="relative group cursor-pointer">
+<div class="live-border-anim">
+<div class="relative aspect-video rounded-xl overflow-hidden glass-panel">
+<div class="bg-cover bg-center w-full h-full opacity-80 group-hover:opacity-100 transition-opacity duration-300" data-alt="A high-energy live stream thumbnail showing an intense, professional esports gaming setup. Neon violet and hot coral lights illuminate the darkened room, reflecting off premium glass monitors and streaming gear. The atmosphere is highly cinematic, futuristic, and immersive, matching a high-end streaming platform aesthetic." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuB_Ir0fN0qfUw1Xit0lXhHNJZEFA6Qbcbq-4PQqpDkVtLsGKf--5iORGed4dvdtBAvZ1CQpBYFz4y7Sf4XDwDwjq3w3xF3_CbncUPRRO7wSKCblY7Ur-1aQog4W7pJ90MrQWY40-OQr10-Zan2bKHGtqGOzWGS7CI6vetqw0aAD7W4ZrK1xKLKMhGslB4WIl7WlL9UCloE2fCxnWkTeUfjpCf-S5f12WG93PtWXxBMmnQvhxZvv3Sw1FLBeIQR7v2yR0K4lSJvhybva')"></div>
+<!-- Overlay Info -->
+<div class="absolute inset-0 p-4 flex flex-col justify-between bg-gradient-to-t from-background/90 via-transparent to-transparent">
+<div class="flex justify-between items-start">
+<div class="bg-[#7C4DFF] text-white font-label-sm text-label-sm px-2 py-1 rounded flex items-center gap-1 live-pulse">
+<span class="w-2 h-2 rounded-full bg-white block"></span> LIVE
+                                    </div>
+<div class="glass-panel font-label-sm text-label-sm px-2 py-1 rounded flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]" data-icon="visibility">visibility</span> 12.4k
+                                    </div>
+</div>
+<div>
+<h3 class="font-headline-md text-headline-md text-white drop-shadow-md">Pro Circuit Finals - Day 3</h3>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Live Card 2 -->
+<div class="relative group cursor-pointer hidden md:block">
+<div class="live-border-anim">
+<div class="relative aspect-video rounded-xl overflow-hidden glass-panel">
+<div class="bg-cover bg-center w-full h-full opacity-80 group-hover:opacity-100 transition-opacity duration-300" data-alt="A cinematic live stream thumbnail depicting a sophisticated UI/UX design masterclass. The scene shows a sleek, darkened studio environment with glowing holographic interfaces and a presenter interacting with large digital canvases. Lighting relies heavily on deep blacks, crisp whites, and subtle radial hot coral glows, exuding premium glassmorphism." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBK-ThN4ud4Nrz7UhEXaOSaqIu6qpST2S1YHEZ2Hqoi0ZqsW4qVbupET-jZDLp6HqPOValMSMMInskJh65aY55N27o1UhTbS97WTrJL4PmrA6oKeZ8txpIOJpfKQi2c4dyk_oT_RT8iYUwclDrDn5dDwg2touRzHk513UUwr6ibTLN7BJKc4MHviF2i89_3QCwWcButB02Q9yKYbQwodjJzymGIi4nhKHcOVNnIAc2ddKDTD2Mjj2VkEbDtIcmY9oqlVa1UxHpo2PFW')"></div>
+<!-- Overlay Info -->
+<div class="absolute inset-0 p-4 flex flex-col justify-between bg-gradient-to-t from-background/90 via-transparent to-transparent">
+<div class="flex justify-between items-start">
+<div class="bg-[#7C4DFF] text-white font-label-sm text-label-sm px-2 py-1 rounded flex items-center gap-1 live-pulse">
+<span class="w-2 h-2 rounded-full bg-white block"></span> LIVE
+                                    </div>
+<div class="glass-panel font-label-sm text-label-sm px-2 py-1 rounded flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]" data-icon="visibility">visibility</span> 4.2k
+                                    </div>
+</div>
+<div>
+<h3 class="font-headline-md text-headline-md text-white drop-shadow-md">Advanced Design Systems Q&amp;A</h3>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Hero Section -->
+<section>
+<h2 class="font-headline-md text-headline-md mb-stack-lg">Featured Recording</h2>
+<div class="glass-panel rounded-[16px] overflow-hidden group glow-hover transition-all duration-300 cursor-pointer relative">
+<div class="relative aspect-[21/9] md:aspect-[3/1] w-full">
+<div class="bg-cover bg-center w-full h-full opacity-60 group-hover:opacity-80 transition-opacity duration-500" data-alt="A sprawling, cinematic ultra-wide hero image showcasing a futuristic cityscape at night. The scene is bathed in a moody, atmospheric deep dark background (#0B0B12) with striking hot coral and electric violet highlights reflecting off sleek, glass-like skyscrapers. The overall mood is mysterious, high-energy, and deeply immersive." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBWFVwC4G-zSqXBDQmuLH0j6Gh3Sy2yQfxsl3em3Sk8D4vGk-QI3S_EMNQEIt7fu-A00JlvtykMKrQP0UR-5EeDHXkIiHcul2n6_nGP2Whey-OP5sFUf8MCsotdl6gET_sorqvlyKMradDYsSglUxq9Y8Nc8ef6P6A3I_iW07DpkAEsGakq68gj3kqIcFQUo656rxT8T_aKgeRJ34Fhd5SsNiyj2TIGZSTxKuZiAha9hRpSBhuZckK29r0WJ0nih8TNOLW8NVvGGezg')"></div>
+<!-- Play Button Overlay -->
+<div class="absolute inset-0 flex items-center justify-center">
+<div class="w-16 h-16 rounded-full bg-primary/20 backdrop-blur-md flex items-center justify-center border border-primary/50 group-hover:bg-primary/40 group-hover:scale-110 transition-all duration-300 shadow-[0_0_30px_rgba(252,83,109,0.3)]">
+<span class="material-symbols-outlined text-white text-3xl" data-icon="play_arrow" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+</div>
+</div>
+<!-- Metadata Overlay -->
+<div class="absolute bottom-0 left-0 p-8 w-full bg-gradient-to-t from-background via-background/60 to-transparent">
+<div class="flex items-center gap-3 mb-2">
+<span class="glass-panel px-2 py-1 rounded text-white font-label-sm text-label-sm">4K</span>
+<span class="glass-panel px-2 py-1 rounded text-white font-label-sm text-label-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]" data-icon="schedule">schedule</span> 1:45:20
+                            </span>
+</div>
+<h1 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-white mb-2">Neon Cityscapes: A Visual Journey</h1>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-2xl">Uploaded Oct 12, 2023 • The complete recording of our deep dive into futuristic environment creation.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Video Grid & Filters Section -->
+<section>
+<!-- Filters -->
+<div class="flex flex-wrap items-center justify-between gap-stack-md mb-stack-lg">
+<div class="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+<button class="bg-primary text-on-primary px-4 py-2 rounded-full font-label-sm text-label-sm whitespace-nowrap shadow-[0_0_15px_rgba(252,83,109,0.3)]">All</button>
+<button class="glass-panel text-on-surface hover:bg-white/10 px-4 py-2 rounded-full font-label-sm text-label-sm whitespace-nowrap transition-colors">Meetings</button>
+<button class="glass-panel text-on-surface hover:bg-white/10 px-4 py-2 rounded-full font-label-sm text-label-sm whitespace-nowrap transition-colors">Tutorials</button>
+<button class="glass-panel text-on-surface hover:bg-white/10 px-4 py-2 rounded-full font-label-sm text-label-sm whitespace-nowrap transition-colors">Gameplay</button>
+<button class="glass-panel text-on-surface hover:bg-white/10 px-4 py-2 rounded-full font-label-sm text-label-sm whitespace-nowrap transition-colors">Presentations</button>
+</div>
+<div class="glass-panel px-4 py-2 rounded-full flex items-center gap-2 cursor-pointer hover:bg-white/10 transition-colors">
+<span class="font-label-sm text-label-sm text-on-surface">Sort By: Recent</span>
+<span class="material-symbols-outlined text-[16px] text-on-surface" data-icon="arrow_drop_down">arrow_drop_down</span>
+</div>
+</div>
+<!-- Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-gutter gap-y-stack-lg">
+<!-- Grid Item 1 -->
+<div class="group cursor-pointer">
+<div class="glass-panel rounded-[16px] aspect-video mb-3 relative overflow-hidden glow-hover transition-all duration-300">
+<div class="bg-cover bg-center w-full h-full opacity-80 group-hover:opacity-100 transition-opacity duration-300 group-hover:scale-105" data-alt="A sleek video thumbnail showing an abstract dark mode data visualization dashboard. Soft radial coral glows emanate from complex charts set against a deep atmospheric dark background. The scene feels premium, analytical, and highly polished, suitable for a sophisticated tech tutorial." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAq1w8_VlE5c2p0F4qtP214SywiUIdMpdnzlRupV1Mcert7DlFSPI5gwRPXch30pHs434AJr2cjHpZqUCh68Y_Eet0Yuvk1uuOQ7nQvq8gH6PCT8GHT6Y1F0zpr8G3msX4lVdYCoHd7wq4AzfgyxEr3pBWyC93gvsS4CR4WdE36FmaI1WNIftJUQccwyQlOgPr7XBbA9LbaLo4fD82bEfQquv94X3JuC8wQoa7EXtK5DL6QEcO7yq3z00MvEmlL-8UDHtnz5psQoMeF')"></div>
+<div class="absolute top-2 left-2 glass-panel px-2 py-0.5 rounded font-label-sm text-label-sm text-white">4K</div>
+<div class="absolute bottom-2 right-2 glass-panel bg-black/60 px-2 py-0.5 rounded font-label-sm text-label-sm text-white">45:12</div>
+</div>
+<h3 class="font-body-lg text-body-lg text-white font-semibold mb-1 line-clamp-2 group-hover:text-primary transition-colors">Data Viz Weekly Sync</h3>
+<div class="flex items-center text-on-surface-variant font-label-sm text-label-sm gap-2">
+<span>Oct 10</span>
+<span>•</span>
+<span>1.2k views</span>
+<span>•</span>
+<span>1.4 GB</span>
+</div>
+</div>
+<!-- Grid Item 2 -->
+<div class="group cursor-pointer">
+<div class="glass-panel rounded-[16px] aspect-video mb-3 relative overflow-hidden glow-hover transition-all duration-300">
+<div class="bg-cover bg-center w-full h-full opacity-80 group-hover:opacity-100 transition-opacity duration-300 group-hover:scale-105" data-alt="A dynamic video thumbnail capturing a high-speed racing game moment. The visual features intense motion blur, glowing neon track lines in electric violet, and deep shadow contrasts. It perfectly embodies the high-energy, cinematic feel of modern gaming content on a high-end platform." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCcXg1RbX9Cf9lTtAnTkdT_u_GVGL-u-1gDtLifvGyQ-YID6vthZKLu51W58af4kzPs565CijDTdEJTWN2N_zqqsEQ38l1bSSaTZ7rIMcU4Ujljdarh7Np6-ILtfdYixhp6rqJt3sKavfs_aeOZFj1891PyaTFpMhmi6Ep9HF_6QP-Iuody0YriIRTb7KAsbrdLq7UA2x21L7zVrnmNzbZotXR8xxeLu3Lduqri-ALZUR1e0LsiH1VCTAuK6TW_Xq8pG7RLsf-gtXhF')"></div>
+<div class="absolute top-2 left-2 glass-panel px-2 py-0.5 rounded font-label-sm text-label-sm text-white">2K</div>
+<div class="absolute bottom-2 right-2 glass-panel bg-black/60 px-2 py-0.5 rounded font-label-sm text-label-sm text-white">1:20:05</div>
+</div>
+<h3 class="font-body-lg text-body-lg text-white font-semibold mb-1 line-clamp-2 group-hover:text-primary transition-colors">Speedrun Practice - Track 04</h3>
+<div class="flex items-center text-on-surface-variant font-label-sm text-label-sm gap-2">
+<span>Oct 09</span>
+<span>•</span>
+<span>8.5k views</span>
+<span>•</span>
+<span>3.2 GB</span>
+</div>
+</div>
+<!-- Grid Item 3 -->
+<div class="group cursor-pointer">
+<div class="glass-panel rounded-[16px] aspect-video mb-3 relative overflow-hidden glow-hover transition-all duration-300">
+<div class="bg-cover bg-center w-full h-full opacity-80 group-hover:opacity-100 transition-opacity duration-300 group-hover:scale-105" data-alt="A professional video thumbnail featuring a clean, modern software engineering workspace. Dark mode IDE code snippets blur slightly in the background while a sharp, glassmorphic overlay highlights key architectural diagrams. The aesthetic is focused, intelligent, and lit with cool tones and subtle coral accents." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAXSaqqBnMsNd4wrsIwd8XXGAw66JiKvTCeA0nvS_EuV4uTdjPbt5tkmYv0V2vxH7SUHniyFmcyxVyEsTrJjV6ThGBqI9utsRocqzmyx-qfFpkmZMNU0pwtOQ96_waveea-gOvivgJGW8spyl5Wd5fSnG1yuWLS1ImEqnxWi66QiRQ3q4JLVzu2vK4dHkAwze-CMrA0NaqJHfTcZ4Ik0aibWc_07lZKRmBh6hRiKKItGsNgJRKQEPCarV9LSvTw6a-mmVVoaprBnT3X')"></div>
+<div class="absolute top-2 left-2 glass-panel px-2 py-0.5 rounded font-label-sm text-label-sm text-white">HD</div>
+<div class="absolute bottom-2 right-2 glass-panel bg-black/60 px-2 py-0.5 rounded font-label-sm text-label-sm text-white">22:30</div>
+</div>
+<h3 class="font-body-lg text-body-lg text-white font-semibold mb-1 line-clamp-2 group-hover:text-primary transition-colors">Backend Architecture Review</h3>
+<div class="flex items-center text-on-surface-variant font-label-sm text-label-sm gap-2">
+<span>Oct 08</span>
+<span>•</span>
+<span>450 views</span>
+<span>•</span>
+<span>800 MB</span>
+</div>
+</div>
+<!-- Grid Item 4 -->
+<div class="group cursor-pointer">
+<div class="glass-panel rounded-[16px] aspect-video mb-3 relative overflow-hidden glow-hover transition-all duration-300">
+<div class="bg-cover bg-center w-full h-full opacity-80 group-hover:opacity-100 transition-opacity duration-300 group-hover:scale-105" data-alt="A moody, atmospheric video thumbnail showing a 3D animation sequence in progress. The scene features glowing wireframe models intersecting with smoothly rendered surfaces in a dark void. Lighting emphasizes the form with striking hot coral edge highlights, creating a premium visual effects aesthetic." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDLHeosJgSBCXu3solQfVc8aGSjYd6aswEk6hMsdHOGVgUnbSb8H5HyXCv2bMYk8i_BGVFj2wSq2c805WR_ySimZSu3x-dScvvx0JL5A_N8oWBzqefUXBYKKYyzRCb5OMF_Nn5aYXaHvgswKlf5x0QP6Nnvbxzyw8k5_MtoSvemyyZDDi4Ahd34ZzwUx3SBbxz0C4S3ccoY6C_7Mqf0oKgCQoFHSYCarjlEshR7R_kYF-uRvCxMSu9Kv22BinOPtAi69_Z45lsqR_We')"></div>
+<div class="absolute top-2 left-2 glass-panel px-2 py-0.5 rounded font-label-sm text-label-sm text-white">4K</div>
+<div class="absolute bottom-2 right-2 glass-panel bg-black/60 px-2 py-0.5 rounded font-label-sm text-label-sm text-white">15:45</div>
+</div>
+<h3 class="font-body-lg text-body-lg text-white font-semibold mb-1 line-clamp-2 group-hover:text-primary transition-colors">Animation Render Tests v2</h3>
+<div class="flex items-center text-on-surface-variant font-label-sm text-label-sm gap-2">
+<span>Oct 07</span>
+<span>•</span>
+<span>3.1k views</span>
+<span>•</span>
+<span>2.1 GB</span>
+</div>
+</div>
+</div>
+</section>
+</main>
+</body></html>

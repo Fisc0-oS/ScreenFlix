@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ScreenFlix - Library</title>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary": "#cdbdff",
+                        "surface-container": "#1f1f26",
+                        "secondary-container": "#5203d5",
+                        "inverse-on-surface": "#303038",
+                        "primary": "#ffb2b7",
+                        "on-tertiary-container": "#28283c",
+                        "on-tertiary": "#2f2e43",
+                        "secondary-fixed": "#e8deff",
+                        "on-primary": "#67001c",
+                        "on-secondary-fixed": "#20005f",
+                        "on-primary-fixed": "#40000e",
+                        "inverse-primary": "#b71d3f",
+                        "on-secondary": "#370096",
+                        "surface-variant": "#34343c",
+                        "outline": "#a9898a",
+                        "on-secondary-fixed-variant": "#4f00d0",
+                        "surface-container-high": "#2a2931",
+                        "on-secondary-container": "#c0acff",
+                        "primary-container": "#fc536d",
+                        "on-surface": "#e4e1ec",
+                        "secondary-fixed-dim": "#cdbdff",
+                        "primary-fixed-dim": "#ffb2b7",
+                        "on-background": "#e4e1ec",
+                        "background": "#13131a",
+                        "surface-container-highest": "#34343c",
+                        "tertiary-fixed-dim": "#c6c4df",
+                        "surface": "#13131a",
+                        "surface-container-low": "#1b1b22",
+                        "on-primary-container": "#5b0017",
+                        "tertiary-container": "#908ea8",
+                        "surface-container-lowest": "#0e0e15",
+                        "tertiary": "#c6c4df",
+                        "on-surface-variant": "#e2bebf",
+                        "primary-fixed": "#ffdadb",
+                        "on-primary-fixed-variant": "#91002b",
+                        "on-tertiary-fixed": "#1a1a2e",
+                        "error": "#ffb4ab",
+                        "surface-dim": "#13131a",
+                        "tertiary-fixed": "#e2e0fc",
+                        "surface-bright": "#393841",
+                        "error-container": "#93000a",
+                        "on-error-container": "#ffdad6",
+                        "on-tertiary-fixed-variant": "#45455b",
+                        "on-error": "#690005",
+                        "inverse-surface": "#e4e1ec",
+                        "outline-variant": "#5a4042",
+                        "surface-tint": "#ffb2b7"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "section-gap": "80px",
+                        "gutter": "24px",
+                        "container-max": "1440px",
+                        "stack-sm": "8px",
+                        "stack-lg": "32px",
+                        "margin-mobile": "20px",
+                        "margin-desktop": "64px",
+                        "stack-md": "16px"
+                    },
+                    "fontFamily": {
+                        "headline-lg-mobile": ["Space Grotesk"],
+                        "body-lg": ["Inter"],
+                        "headline-md": ["Space Grotesk"],
+                        "body-md": ["Inter"],
+                        "headline-lg": ["Space Grotesk"],
+                        "label-sm": ["Inter"],
+                        "display-lg": ["Space Grotesk"]
+                    },
+                    "fontSize": {
+                        "headline-lg-mobile": ["32px", { "lineHeight": "1.2", "fontWeight": "600" }],
+                        "body-lg": ["18px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                        "headline-md": ["24px", { "lineHeight": "1.3", "fontWeight": "500" }],
+                        "body-md": ["16px", { "lineHeight": "1.5", "fontWeight": "400" }],
+                        "headline-lg": ["40px", { "lineHeight": "1.2", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "label-sm": ["12px", { "lineHeight": "1", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "display-lg": ["64px", { "lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .pulse-ring {
+            animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); opacity: 0.5; }
+            80%, 100% { transform: scale(2.5); opacity: 0; }
+        }
+        .glass-panel {
+            background: rgba(31, 31, 38, 0.4);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .glow-hover:hover {
+            box-shadow: 0 0 32px rgba(252, 83, 109, 0.2);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface min-h-screen pb-24 selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopNavBar (Mobile Adaptation) -->
+<header class="bg-surface/80 dark:bg-surface/80 backdrop-blur-xl font-body-md text-body-md font-headline-md text-headline-md fixed top-0 w-full z-50 border-b border-white/10 shadow-none scale-95 active:scale-90 transition-transform hidden md:flex justify-between items-center h-20 px-margin-desktop max-w-container-max mx-auto">
+<!-- Kept hidden md:flex as per rules, using BottomNavBar for mobile nav -->
+<div class="font-headline-md text-headline-md font-bold text-primary flex items-center gap-2">
+<span class="material-symbols-outlined text-primary" data-icon="movie" data-weight="fill" style="font-variation-settings: 'FILL' 1;">movie</span>
+            ScreenFlix
+        </div>
+<nav class="flex gap-8">
+<a class="text-primary font-bold border-b-2 border-primary pb-1" href="#">Library</a>
+<a class="text-on-surface-variant hover:text-on-surface transition-colors hover:bg-white/5 transition-all duration-300 rounded px-2" href="#">Live</a>
+<a class="text-on-surface-variant hover:text-on-surface transition-colors hover:bg-white/5 transition-all duration-300 rounded px-2" href="#">Upload</a>
+</nav>
+<div class="flex items-center gap-4">
+<button class="text-on-surface-variant hover:text-on-surface p-2 rounded-full hover:bg-white/5 transition-all duration-300">
+<span class="material-symbols-outlined" data-icon="search">search</span>
+</button>
+<img alt="User profile avatar" class="w-10 h-10 rounded-full object-cover border border-white/10" data-alt="A small circular avatar placeholder image. High quality digital portrait of a user. Neon lighting aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCTliWfgu0AmcYYPxmVoq35pxgpwSSCRGjFJL-zREKlIGWqdMu6iFRzSW_zN62yQftpCsa5B0FarvhoGsER1Ses-891clUNeSes74M3RGG3x-k0SdiEnpo33Lv8LxqyNL5fGZG4cQnM9l9WgOLyf0odBuXRNsOLz0maX-_n9hj2zWr5t27Zsx1phm6m7cFK92Nl18ZnnFAwPp1MB2XeSAo01vM77g6ZFavaagg3vLa4p_IagLXOZ-u9fSu9OWViXVQrE5fx3UpjdINx"/>
+</div>
+</header>
+<!-- Mobile Header (Visible on Mobile) -->
+<header class="md:hidden fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl border-b border-white/10 h-16 flex items-center justify-between px-margin-mobile">
+<div class="font-headline-md text-headline-md font-bold text-primary flex items-center gap-2">
+<span class="material-symbols-outlined text-primary" data-icon="movie" data-weight="fill" style="font-variation-settings: 'FILL' 1;">movie</span>
+            ScreenFlix
+        </div>
+<div class="flex items-center gap-3">
+<button class="text-on-surface-variant p-2 rounded-full">
+<span class="material-symbols-outlined" data-icon="search">search</span>
+</button>
+<img alt="User profile avatar" class="w-8 h-8 rounded-full object-cover border border-white/10" data-alt="A small circular avatar placeholder image. High quality digital portrait of a user. Neon lighting aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBJyV9P7za3_G2vOphPs6uracta3omfDEdGGnIXWxsbBkw-u9lpJ5PLmF0xxIxph6ncAasA7tafcI4hzEAc1ImiqSoqM65P3KbmTDsgBW2C90gSmUm0KkjxwREdHmuBtx-MesMHGt3jGyDT0r2CEMdSCe4f8LDN3m1Zclp15Lv6reCz5foIg1wc2s1HMq8tckzjkNn5Xo4dizON9lbf6sQu33a4kqyY1_NsI1VxyavGd0rnd1l1ybJoN8bXEvPo_wn0dotlgx8Z7cZL"/>
+</div>
+</header>
+<main class="pt-20 px-margin-mobile md:px-margin-desktop md:pt-28 pb-section-gap flex flex-col gap-stack-lg max-w-container-max mx-auto">
+<!-- Filter Chips -->
+<section class="mt-4">
+<div class="flex overflow-x-auto no-scrollbar gap-2 pb-2">
+<button class="px-4 py-1.5 rounded-full bg-primary-container text-on-primary-container font-label-sm text-label-sm whitespace-nowrap transition-transform active:scale-95">All</button>
+<button class="px-4 py-1.5 rounded-full glass-panel text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm whitespace-nowrap transition-transform active:scale-95">Meetings</button>
+<button class="px-4 py-1.5 rounded-full glass-panel text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm whitespace-nowrap transition-transform active:scale-95">Tutorials</button>
+<button class="px-4 py-1.5 rounded-full glass-panel text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm whitespace-nowrap transition-transform active:scale-95">Gameplay</button>
+<button class="px-4 py-1.5 rounded-full glass-panel text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm whitespace-nowrap transition-transform active:scale-95">Presentations</button>
+</div>
+</section>
+<!-- LIVE NOW Section -->
+<section>
+<div class="flex items-center gap-2 mb-stack-md">
+<h2 class="font-headline-md text-headline-md">Live Now</h2>
+<div class="w-2 h-2 bg-primary-container rounded-full relative ml-2">
+<div class="absolute inset-0 bg-primary-container rounded-full pulse-ring"></div>
+</div>
+</div>
+<div class="flex overflow-x-auto no-scrollbar gap-4 pb-4 -mx-margin-mobile px-margin-mobile">
+<!-- Live Card 1 -->
+<div class="min-w-[280px] w-[280px] rounded-xl glass-panel overflow-hidden border border-[#7C4DFF]/50 relative group glow-hover transition-all duration-300">
+<div class="absolute top-2 left-2 z-10 bg-[#7C4DFF] text-white font-label-sm text-label-sm px-2 py-0.5 rounded flex items-center gap-1">
+<span class="w-1.5 h-1.5 bg-white rounded-full animate-pulse"></span>
+                        LIVE
+                    </div>
+<div class="absolute top-2 right-2 z-10 bg-black/60 backdrop-blur-sm text-white font-label-sm text-label-sm px-2 py-0.5 rounded flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]" data-icon="visibility">visibility</span>
+                        1.2k
+                    </div>
+<div class="aspect-video relative overflow-hidden bg-surface-container-high">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="A vivid esports tournament stream thumbnail. Dark atmospheric stage with neon lighting, dramatic camera angle focusing on professional gamers at glowing computer setups. Cinematic aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB0h_EvqX_IuHlyKKxu2as5vG41W9WDe8aSZeLjm_Jf5VW0pPS4U4pujYfTxC3a25he6ASt67x34FOe9Q390UxwL-HUnrSVbsApDUaZWvD2sWTdUoygbAH-45Bpe61xMai8GRbGgWMSmoDeOLpnJWLVXcBuYRqB3MChxCb5HoDGeT0dA52NS9ttQdojs6XIGKXFcqjQG9qllmtXaeVLveRGWseozlYaydQZZ4RvAsKaMsTm8S18VCJ1qaADvtu347ZimtmnJAeFmwoI"/>
+</div>
+<div class="p-4">
+<h3 class="font-body-lg text-body-lg text-on-surface font-semibold truncate mb-1">Championship Finals 2024</h3>
+<p class="font-body-md text-body-md text-on-surface-variant text-sm flex items-center gap-2">
+<img class="w-5 h-5 rounded-full object-cover" data-alt="Avatar of a streamer, neon aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBYR2zjjRzyi4ZB-_QNjpBNFJTCy_XpGQo9RQ63onQFz5myLhLLO78qBnFBxC0YWVzdtuAB2OvAmVEeipekrv-bT7FU7wkZ89q7_ledCRYHgjj_8ntaF80V2MHeB_XgGN3LcEWU26eA6TTKhE1g5kWlWRF1Hx66jrTKRXrNjuzm3E-4j_dtUvmHCp4uqTZ6dzOcvY4feuaFJ-heBZVwdGdlrsRqVsMHddgbNszkVoyIlJu3VQ22MR0POKfYGSzGCwibsW01FYBTApdH"/>
+                            EsportsNetwork
+                        </p>
+</div>
+</div>
+<!-- Live Card 2 -->
+<div class="min-w-[280px] w-[280px] rounded-xl glass-panel overflow-hidden border border-[#7C4DFF]/50 relative group glow-hover transition-all duration-300">
+<div class="absolute top-2 left-2 z-10 bg-[#7C4DFF] text-white font-label-sm text-label-sm px-2 py-0.5 rounded flex items-center gap-1">
+<span class="w-1.5 h-1.5 bg-white rounded-full animate-pulse"></span>
+                        LIVE
+                    </div>
+<div class="absolute top-2 right-2 z-10 bg-black/60 backdrop-blur-sm text-white font-label-sm text-label-sm px-2 py-0.5 rounded flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]" data-icon="visibility">visibility</span>
+                        856
+                    </div>
+<div class="aspect-video relative overflow-hidden bg-surface-container-high">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="A sleek presentation stream thumbnail. A speaker on a dark stage presenting to an audience, illuminated by a large screen with glowing blue and purple data visualizations. High-end cinematic feel." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBa3vyedEwI_3pWk3Yw0l4tfJY1eDMHFiVSaqPweO1my-o7scEmaUJRT51vUPxaaGd4lDwN47NvzLZpMj1HX3Z3_sJ8hr-fiipU7S4yKFOR0BezvXZJzT10nEC6Bql8_vmqtTa3y4JCmjdUkozzDlD21iMDhNrtgH3AvjHETvYwTboQKSP_Ar_51opKx0ROy5knqAY0BUQxNxmxB7Fxr0h8PS2mLMDqP2ZgoMS5TAyOHfRrlPCzZuKbz30SoM5W7hif5PQAOYQVeuAu"/>
+</div>
+<div class="p-4">
+<h3 class="font-body-lg text-body-lg text-on-surface font-semibold truncate mb-1">Tech Keynote Q3</h3>
+<p class="font-body-md text-body-md text-on-surface-variant text-sm flex items-center gap-2">
+<img class="w-5 h-5 rounded-full object-cover" data-alt="Avatar of a speaker, professional aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD3KyWTXh4MWiS0KMRKSZIS_5M1H-_5mWmNjlQw1RvloavZLs0ePM8SZMraToMESCkak8J0nVXZx8nUDe9AN4YVgt-Zu-K21prVj9wDkny4hkV1df75fpx-DFJ0k2fF_x342LRWtCZY-mVG196c00GyApB43wk1CA1BiGVBhypPUP7YeuSpyeaJHoGRpLAhlBEtVNDT7VCMgvVioIsR7BJQyILG_PtcIZeGhUJfW5Jdea_3NWrTxX3DTXrmG3ag3tKyohdIA8uYN5oP"/>
+                            DevSummit
+                        </p>
+</div>
+</div>
+</div>
+</section>
+<!-- Featured Hero -->
+<section>
+<h2 class="font-headline-md text-headline-md mb-stack-md">Latest Recording</h2>
+<div class="rounded-xl overflow-hidden glass-panel relative group cursor-pointer glow-hover transition-all duration-300">
+<div class="aspect-video relative bg-surface-container-high overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-alt="A cinematic still from a design tutorial. Glowing abstract geometric shapes on a dark background, showcasing a complex 3D rendering software interface. Vibrant coral and deep blue colors." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBxR0HE7Qp5HyERiB9UTBl1IsuRoAWmUsK46GRMxxsXUACXbc7e0m2AY0ntiVbfr7Z0jn-OSjxONKyDqz5eeOJqSEnPMcT-Iw9PRY-T-iqJIiuqWdL78IYnsJMpgxL7qQdWUT6ooUW3JICZgI6F9KZp2voBCLYmXZuIfk3AoYWCHKT17wiAyb6SuB7WH95oLsY5GuoQ3KIeVUHSUY2f4GSDW_YDWIK8L2ilxLS_-LmjAqz7o9Nj9g-H2q0ix5O4w8HxDVYENGQkDmGJ"/>
+<div class="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent"></div>
+<div class="absolute inset-0 flex items-center justify-center">
+<div class="w-14 h-14 rounded-full bg-primary-container/90 backdrop-blur text-on-primary-container flex items-center justify-center transform group-hover:scale-110 transition-transform shadow-[0_0_20px_rgba(252,83,109,0.5)]">
+<span class="material-symbols-outlined text-3xl" data-icon="play_arrow" data-weight="fill" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+</div>
+</div>
+<div class="absolute bottom-4 left-4 right-4">
+<div class="flex gap-2 mb-2">
+<span class="px-2 py-0.5 rounded glass-panel font-label-sm text-label-sm text-on-surface border border-white/20">4K HDR</span>
+<span class="px-2 py-0.5 rounded glass-panel font-label-sm text-label-sm text-on-surface border border-white/20">45:20</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-on-surface leading-tight mb-1">Advanced 3D Shader Techniques</h3>
+<p class="font-body-md text-body-md text-on-surface-variant text-sm">Recorded 2 hours ago • 1.2 GB</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Video Grid -->
+<section>
+<h2 class="font-headline-md text-headline-md mb-stack-md">Recent Library</h2>
+<div class="flex flex-col gap-4">
+<!-- Video Item 1 -->
+<div class="glass-panel rounded-xl p-3 flex gap-4 items-center group glow-hover transition-all duration-300 cursor-pointer">
+<div class="w-32 aspect-video rounded-lg overflow-hidden relative shrink-0">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="A thumbnail for a coding session. Dark IDE theme filled with colorful syntax highlighting. Cinematic moody lighting over a mechanical keyboard setup." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCtOa8fiUl5mMKqE6Xba9t6ksWE5q2r9Inh9yPLHfKHqBDLLm-2qafcvXv1M4449bV6_SfNAFfUWW945WFoNxkY3XZo_nvqvaYY4aG8cudvKbq0JTYg2ztpazygbsaWcjvXkvJJSqfvT_oersbnaVRvJ0DO2YcAFkO_sm-qqbg4b4CPOAtbkkTj-gfLTBH9ZBUw91ioeQrLjhCgXLYyknZ6C2bP5neGO_WfxUkRMXJa0rkOjNJLFfNeXHtjDiBOH2uDtdzsq3WI-uN4"/>
+<div class="absolute bottom-1 right-1 bg-black/80 px-1 rounded font-label-sm text-[10px] text-white">12:05</div>
+</div>
+<div class="flex-1 min-w-0">
+<h4 class="font-body-lg text-body-lg text-on-surface font-medium truncate mb-1">React Navigation Deep Dive</h4>
+<p class="font-body-md text-body-md text-on-surface-variant text-sm truncate">Team Sync • Yesterday</p>
+<p class="font-body-md text-[12px] text-on-surface-variant/70 mt-1">450 MB • 1080p</p>
+</div>
+<button class="text-on-surface-variant p-2 rounded-full hover:bg-white/10 opacity-50 hover:opacity-100">
+<span class="material-symbols-outlined" data-icon="more_vert">more_vert</span>
+</button>
+</div>
+<!-- Video Item 2 -->
+<div class="glass-panel rounded-xl p-3 flex gap-4 items-center group glow-hover transition-all duration-300 cursor-pointer">
+<div class="w-32 aspect-video rounded-lg overflow-hidden relative shrink-0">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="A thumbnail for a design review. A sleek UI mockup displayed on a dark background with annotations. High contrast, modern tech aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC3At15uK4g25vlYfNoyN3LlXIxN3_8HlsVxMXJTTdRf_oPenFOzcSv-a8F77141Ln9_WWW3quWXQsFWMxKbwqTwAm15LDTjzEdVPugPhYjagiWcWiZqxiqc2u4AFyHapPRetbcNMLXgTWqsna7tZOXKk3nobAxCbPFi86nLErAIuRuZMnqLPwsmjTS_kjvR3qlGeFfTIfaa0b-UZ56gaZ8IPd0bIEseskEp3lZhIWSn3QmOQFgOqCMG5TVo4LiRYYKiEd9eEZ_5p01"/>
+<div class="absolute bottom-1 right-1 bg-black/80 px-1 rounded font-label-sm text-[10px] text-white">58:30</div>
+</div>
+<div class="flex-1 min-w-0">
+<h4 class="font-body-lg text-body-lg text-on-surface font-medium truncate mb-1">Q4 Design System Review</h4>
+<p class="font-body-md text-body-md text-on-surface-variant text-sm truncate">Design Chapter • Oct 24</p>
+<p class="font-body-md text-[12px] text-on-surface-variant/70 mt-1">1.8 GB • 4K</p>
+</div>
+<button class="text-on-surface-variant p-2 rounded-full hover:bg-white/10 opacity-50 hover:opacity-100">
+<span class="material-symbols-outlined" data-icon="more_vert">more_vert</span>
+</button>
+</div>
+<!-- Video Item 3 -->
+<div class="glass-panel rounded-xl p-3 flex gap-4 items-center group glow-hover transition-all duration-300 cursor-pointer">
+<div class="w-32 aspect-video rounded-lg overflow-hidden relative shrink-0">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="A thumbnail for a gameplay session. A dark fantasy RPG landscape with glowing magical effects. Cinematic rendering, epic atmosphere." src="https://lh3.googleusercontent.com/aida-public/AB6AXuABIMCT4V5evc1ZEJ3pvfZrl61FjgM64uMh37CcN_3nXFEdUH_RIoswL1FT41T5B9sLJJD0g6nLEx6Nw155n7Rd_9VF-bXiF56x-WFC8XuN8akLRSstUwdRR7nNpCzsDq8VomM0_oyD3WkIjU6Z32vlwOo6sJvz6LZjFE3EMfOp0LtWc8Wx1Ku_2_-kxE_tYJAvrt8g_5TOkWZhinhOYGU1dutbwTDVI8Ts8_t1fImf3ZE3-i52yZpIDAAzNkRtgGFSzDMJBT2Vf74S"/>
+<div class="absolute bottom-1 right-1 bg-black/80 px-1 rounded font-label-sm text-[10px] text-white">02:15:00</div>
+</div>
+<div class="flex-1 min-w-0">
+<h4 class="font-body-lg text-body-lg text-on-surface font-medium truncate mb-1">Elden Ring Boss Rush</h4>
+<p class="font-body-md text-body-md text-on-surface-variant text-sm truncate">Personal • Oct 22</p>
+<p class="font-body-md text-[12px] text-on-surface-variant/70 mt-1">4.2 GB • 1440p</p>
+</div>
+<button class="text-on-surface-variant p-2 rounded-full hover:bg-white/10 opacity-50 hover:opacity-100">
+<span class="material-symbols-outlined" data-icon="more_vert">more_vert</span>
+</button>
+</div>
+</div>
+</section>
+</main>
+<!-- Mobile Bottom Navigation (Substituting SideNav for Mobile Destination) -->
+<nav class="md:hidden fixed bottom-0 w-full z-50 bg-surface-container-low/90 backdrop-blur-lg border-t border-white/5 py-2 px-6 flex justify-between items-center shadow-[0_-10px_40px_rgba(0,0,0,0.5)]">
+<a class="flex flex-col items-center gap-1 text-primary-container p-2 rounded-xl bg-white/5" href="#">
+<span class="material-symbols-outlined" data-icon="video_library" data-weight="fill" style="font-variation-settings: 'FILL' 1;">video_library</span>
+<span class="font-label-sm text-[10px]">Library</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-on-surface-variant hover:text-on-surface p-2 rounded-xl transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="sensors">sensors</span>
+<span class="font-label-sm text-[10px]">Live</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-on-surface-variant hover:text-on-surface p-2 rounded-xl transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="add_circle">add_circle</span>
+<span class="font-label-sm text-[10px]">Upload</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-on-surface-variant hover:text-on-surface p-2 rounded-xl transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+<span class="font-label-sm text-[10px]">Profile</span>
+</a>
+</nav>
+</body></html>

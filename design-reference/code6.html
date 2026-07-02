@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ScreenFlix - Upload Modal</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-tertiary": "#2f2e43",
+                    "on-primary-fixed-variant": "#91002b",
+                    "surface-container-low": "#1b1b22",
+                    "on-surface": "#e4e1ec",
+                    "surface-bright": "#393841",
+                    "surface-container": "#1f1f26",
+                    "on-secondary-container": "#c0acff",
+                    "secondary-fixed": "#e8deff",
+                    "on-tertiary-container": "#28283c",
+                    "outline-variant": "#5a4042",
+                    "on-secondary-fixed": "#20005f",
+                    "error-container": "#93000a",
+                    "primary-fixed": "#ffdadb",
+                    "on-secondary-fixed-variant": "#4f00d0",
+                    "tertiary-container": "#908ea8",
+                    "surface-tint": "#ffb2b7",
+                    "secondary": "#cdbdff",
+                    "on-background": "#e4e1ec",
+                    "surface-container-high": "#2a2931",
+                    "primary": "#ffb2b7",
+                    "on-primary-fixed": "#40000e",
+                    "on-tertiary-fixed": "#1a1a2e",
+                    "secondary-container": "#5203d5",
+                    "on-surface-variant": "#e2bebf",
+                    "surface-container-highest": "#34343c",
+                    "surface-container-lowest": "#0e0e15",
+                    "on-tertiary-fixed-variant": "#45455b",
+                    "primary-fixed-dim": "#ffb2b7",
+                    "error": "#ffb4ab",
+                    "outline": "#a9898a",
+                    "secondary-fixed-dim": "#cdbdff",
+                    "primary-container": "#fc536d",
+                    "surface": "#13131a",
+                    "inverse-primary": "#b71d3f",
+                    "on-primary": "#67001c",
+                    "on-error": "#690005",
+                    "tertiary-fixed-dim": "#c6c4df",
+                    "on-primary-container": "#5b0017",
+                    "surface-dim": "#13131a",
+                    "tertiary": "#c6c4df",
+                    "background": "#13131a",
+                    "on-secondary": "#370096",
+                    "inverse-on-surface": "#303038",
+                    "tertiary-fixed": "#e2e0fc",
+                    "on-error-container": "#ffdad6",
+                    "surface-variant": "#34343c",
+                    "inverse-surface": "#e4e1ec"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "container-max": "1440px",
+                    "gutter": "24px",
+                    "margin-desktop": "64px",
+                    "stack-md": "16px",
+                    "stack-lg": "32px",
+                    "margin-mobile": "20px",
+                    "stack-sm": "8px",
+                    "section-gap": "80px"
+            },
+            "fontFamily": {
+                    "display-lg": ["Space Grotesk"],
+                    "headline-lg": ["Space Grotesk"],
+                    "body-lg": ["Inter"],
+                    "label-sm": ["Inter"],
+                    "body-md": ["Inter"],
+                    "headline-md": ["Space Grotesk"],
+                    "headline-lg-mobile": ["Space Grotesk"]
+            },
+            "fontSize": {
+                    "display-lg": ["64px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "headline-lg": ["40px", {"lineHeight": "1.2", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                    "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                    "label-sm": ["12px", {"lineHeight": "1", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                    "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                    "headline-md": ["24px", {"lineHeight": "1.3", "fontWeight": "500"}],
+                    "headline-lg-mobile": ["32px", {"lineHeight": "1.2", "fontWeight": "600"}]
+            }
+          }
+        }
+      }
+    </script>
+<style>
+        /* Custom styles for glow effects and scrollbars to match brand */
+        .glass-panel {
+            background: rgba(19, 19, 26, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .btn-primary-glow:hover {
+            box-shadow: 0 0 15px rgba(233, 69, 96, 0.5); /* Using Hot Coral approximation for glow, since it's hardcoded in prompt as #E94560, mapping to primary-container loosely */
+        }
+        .input-glow:focus {
+            border-color: #fc536d; /* primary-container */
+            box-shadow: 0 0 10px rgba(252, 83, 109, 0.2);
+            outline: none;
+        }
+        .drag-active {
+            border-color: #fc536d !important;
+            background-color: rgba(252, 83, 109, 0.05);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body-md min-h-screen overflow-hidden selection:bg-primary-container selection:text-white">
+<!-- Background Layer with underlying screen placeholder -->
+<div class="fixed inset-0 w-full h-full z-0 pointer-events-none opacity-40">
+<img alt="Library Background" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCWVhK6r3MaFttdjwHMvRHI5LJCYdBm5QEqzfDZ-KB7RiG0GwY20tPcrRKmTpH25c3lZji_tPCpayRZ5FgO7__Z7-hAtCivRKgasv5Mce2WrW8crqnvq5IklJssrzn9bTRsSRKjmhLnFskVwvVOOKiDwwWpSbgTsr-m2nUnyByIl76XrmGhPi7kRNhPi6CdqvrIkyKwioibGZXwxn3HVLV365_PdOQ_rkLaHV0LGenq8jgmTuQvZgaIwzqyzjYfKgFgHnagI0JJ3-4r"/>
+</div>
+<!-- Top Navigation Anchor (Simulated context) -->
+<nav class="fixed top-0 w-full z-10 bg-surface/80 dark:bg-surface/80 backdrop-blur-xl border-b border-white/10 shadow-none">
+<div class="flex justify-between items-center h-20 px-margin-desktop max-w-container-max mx-auto hidden md:flex">
+<div class="font-headline-md text-headline-md font-bold text-primary flex items-center gap-2">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">movie</span>
+                ScreenFlix
+            </div>
+<div class="flex gap-8">
+<a class="font-body-md text-body-md text-on-surface-variant hover:text-on-surface transition-colors hover:bg-white/5 px-3 py-2 rounded-md scale-95 active:scale-90 transition-transform" href="#">Library</a>
+<a class="font-body-md text-body-md text-on-surface-variant hover:text-on-surface transition-colors hover:bg-white/5 px-3 py-2 rounded-md scale-95 active:scale-90 transition-transform" href="#">Live</a>
+<a class="font-body-md text-body-md text-primary font-bold border-b-2 border-primary pb-1 scale-95 active:scale-90 transition-transform" href="#">Upload</a>
+</div>
+<div class="flex items-center gap-4">
+<button class="text-on-surface-variant hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined">search</span>
+</button>
+<img alt="User profile avatar" class="w-10 h-10 rounded-full border border-white/10" data-alt="A small circular user profile avatar showing a stylized cinematic silhouette of a person against a dark glowing background, high-end streaming service aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuApJA1V6XgLj5ccnCgnE7W4v54_kDPXI_Amsi_zRhMUeS-9MCtpL2GOgF-IrM65BYu_y8gvlUny-vrZhdJrfXywoXoK41Xe6qiaOPfrVh26gkZCawSgpRTBRmTB3IoPZokLs_5KMkpwm2N3hjUQrVRrqckAIetOzPe-TIiWIdi-QgF65QULg8HZAOfKWxpYZqtOnmE-8zzW8gkgqkwEur1dNW9ekbCs1h0D6-_TbktdbPeAgReU6G_YpvyLg25yt_nlTGv2Qde6R6I0"/>
+</div>
+</div>
+</nav>
+<!-- Modal Overlay -->
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-margin-mobile md:p-0">
+<!-- Upload Modal Container -->
+<div class="glass-panel w-full max-w-[500px] rounded-xl shadow-2xl relative flex flex-col overflow-hidden animate-[fadeIn_0.3s_ease-out]">
+<!-- Modal Header -->
+<div class="flex justify-between items-center p-6 border-b border-white/10">
+<h2 class="font-headline-md text-headline-md text-on-surface">Upload Recording</h2>
+<button class="text-on-surface-variant hover:text-on-surface transition-colors p-1 rounded-full hover:bg-white/10">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<!-- Modal Body -->
+<div class="p-6 flex flex-col gap-stack-lg overflow-y-auto max-h-[716px] custom-scrollbar">
+<!-- Drag and Drop Zone -->
+<div class="border-2 border-dashed border-white/20 rounded-xl p-8 flex flex-col items-center justify-center gap-4 transition-all duration-300 cursor-pointer hover:border-white/40 group bg-surface-container-lowest/50" id="drop-zone">
+<div class="w-16 h-16 rounded-full bg-surface-container flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-[0_0_15px_rgba(255,255,255,0.05)]">
+<span class="material-symbols-outlined text-4xl text-primary" style="font-variation-settings: 'FILL' 1;">cloud_upload</span>
+</div>
+<div class="text-center">
+<p class="font-body-md text-body-md text-on-surface font-medium">Drag &amp; drop your video here</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-2">MP4, MOV, or WEBM up to 10GB</p>
+</div>
+<button class="mt-2 px-4 py-2 rounded-lg bg-surface-bright text-on-surface font-label-sm text-label-sm border border-white/10 hover:bg-white/10 transition-colors">
+                        Browse Files
+                    </button>
+</div>
+<!-- Form Fields -->
+<div class="flex flex-col gap-stack-md">
+<div class="flex flex-col gap-2">
+<label class="font-label-sm text-label-sm text-on-surface-variant">Title</label>
+<input class="w-full bg-surface-container-lowest/80 border border-white/10 rounded-lg p-3 text-on-surface font-body-md text-body-md input-glow transition-all placeholder:text-on-surface-variant/50" placeholder="Enter video title..." type="text"/>
+</div>
+<div class="flex flex-col gap-2">
+<label class="font-label-sm text-label-sm text-on-surface-variant">Description</label>
+<textarea class="w-full bg-surface-container-lowest/80 border border-white/10 rounded-lg p-3 text-on-surface font-body-md text-body-md input-glow transition-all resize-none placeholder:text-on-surface-variant/50" placeholder="Add a cinematic description..." rows="3"></textarea>
+</div>
+<div class="flex flex-col gap-2">
+<label class="font-label-sm text-label-sm text-on-surface-variant">Tags</label>
+<div class="w-full bg-surface-container-lowest/80 border border-white/10 rounded-lg p-2 flex flex-wrap gap-2 items-center input-glow transition-all focus-within:border-primary-container">
+<span class="bg-surface-bright px-3 py-1 rounded-full text-label-sm font-label-sm text-on-surface flex items-center gap-1">Gameplay <span class="material-symbols-outlined text-[14px] cursor-pointer hover:text-primary">close</span></span>
+<span class="bg-surface-bright px-3 py-1 rounded-full text-label-sm font-label-sm text-on-surface flex items-center gap-1">Highlight <span class="material-symbols-outlined text-[14px] cursor-pointer hover:text-primary">close</span></span>
+<input class="bg-transparent border-none outline-none text-on-surface font-body-md text-body-md flex-1 min-w-[100px] p-1 placeholder:text-on-surface-variant/50 focus:ring-0" placeholder="Add tags..." type="text"/>
+</div>
+</div>
+</div>
+<!-- Progress State (Simulated active) -->
+<div class="bg-surface-container/60 rounded-xl p-4 border border-white/5 flex flex-col gap-3">
+<div class="flex justify-between items-center">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary-container animate-pulse">movie</span>
+<span class="font-body-md text-body-md text-on-surface truncate max-w-[200px]">epic_boss_fight_final.mp4</span>
+</div>
+<span class="font-label-sm text-label-sm text-primary-container">45%</span>
+</div>
+<!-- Progress Bar -->
+<div class="w-full h-2 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-gradient-to-r from-primary to-primary-container w-[45%] relative">
+<div class="absolute inset-0 bg-white/20 animate-[shimmer_2s_infinite]"></div>
+</div>
+</div>
+<div class="flex justify-between items-center font-label-sm text-label-sm text-on-surface-variant">
+<span>12.4 MB/s</span>
+<span>chunk 14 / 52</span>
+</div>
+</div>
+</div>
+<!-- Modal Footer -->
+<div class="p-6 border-t border-white/10 bg-surface/50 flex justify-end gap-4">
+<button class="px-6 py-3 rounded-lg font-label-sm text-label-sm text-on-surface bg-transparent border border-white/10 hover:bg-white/5 transition-colors">
+                    Cancel
+                </button>
+<button class="px-6 py-3 rounded-lg font-label-sm text-label-sm text-white bg-primary-container hover:bg-primary btn-primary-glow transition-all duration-300 flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">upload</span>
+                    Upload to Server
+                </button>
+</div>
+</div>
+</div>
+<script>
+        // Simple drag and drop visual feedback script
+        const dropZone = document.getElementById('drop-zone');
+
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, highlight, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, unhighlight, false);
+        });
+
+        function highlight(e) {
+            dropZone.classList.add('drag-active');
+        }
+
+        function unhighlight(e) {
+            dropZone.classList.remove('drag-active');
+        }
+    </script>
+</body></html>

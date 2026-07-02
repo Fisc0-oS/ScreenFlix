@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ScreenFlix - Live Stream</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary-fixed": "#e8deff",
+                        "primary": "#ffb2b7",
+                        "background": "#13131a",
+                        "surface-container-lowest": "#0e0e15",
+                        "outline": "#a9898a",
+                        "secondary": "#cdbdff",
+                        "primary-fixed-dim": "#ffb2b7",
+                        "tertiary-fixed": "#e2e0fc",
+                        "inverse-on-surface": "#303038",
+                        "outline-variant": "#5a4042",
+                        "on-primary-fixed-variant": "#91002b",
+                        "primary-fixed": "#ffdadb",
+                        "primary-container": "#fc536d",
+                        "on-error": "#690005",
+                        "on-primary-fixed": "#40000e",
+                        "surface-variant": "#34343c",
+                        "error": "#ffb4ab",
+                        "surface-tint": "#ffb2b7",
+                        "on-surface": "#e4e1ec",
+                        "on-secondary": "#370096",
+                        "on-secondary-fixed-variant": "#4f00d0",
+                        "secondary-container": "#5203d5",
+                        "inverse-surface": "#e4e1ec",
+                        "surface": "#13131a",
+                        "error-container": "#93000a",
+                        "on-tertiary-fixed": "#1a1a2e",
+                        "tertiary-container": "#908ea8",
+                        "on-tertiary-container": "#28283c",
+                        "on-error-container": "#ffdad6",
+                        "on-surface-variant": "#e2bebf",
+                        "surface-container-high": "#2a2931",
+                        "surface-container-highest": "#34343c",
+                        "secondary-fixed-dim": "#cdbdff",
+                        "on-secondary-fixed": "#20005f",
+                        "surface-container-low": "#1b1b22",
+                        "on-tertiary-fixed-variant": "#45455b",
+                        "surface-dim": "#13131a",
+                        "on-tertiary": "#2f2e43",
+                        "on-secondary-container": "#c0acff",
+                        "surface-container": "#1f1f26",
+                        "tertiary-fixed-dim": "#c6c4df",
+                        "on-primary": "#67001c",
+                        "tertiary": "#c6c4df",
+                        "on-background": "#e4e1ec",
+                        "inverse-primary": "#b71d3f",
+                        "surface-bright": "#393841",
+                        "on-primary-container": "#5b0017",
+                        "electric-violet": "#7C4DFF"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "stack-lg": "32px",
+                        "section-gap": "80px",
+                        "container-max": "1440px",
+                        "gutter": "24px",
+                        "stack-sm": "8px",
+                        "margin-desktop": "64px",
+                        "stack-md": "16px",
+                        "margin-mobile": "20px"
+                    },
+                    "fontFamily": {
+                        "display-lg": ["Space Grotesk"],
+                        "headline-lg": ["Space Grotesk"],
+                        "headline-md": ["Space Grotesk"],
+                        "label-sm": ["Inter"],
+                        "body-md": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "headline-lg-mobile": ["Space Grotesk"]
+                    },
+                    "fontSize": {
+                        "display-lg": ["64px", { "lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-lg": ["40px", { "lineHeight": "1.2", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "headline-md": ["24px", { "lineHeight": "1.3", "fontWeight": "500" }],
+                        "label-sm": ["12px", { "lineHeight": "1", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "body-md": ["16px", { "lineHeight": "1.5", "fontWeight": "400" }],
+                        "body-lg": ["18px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                        "headline-lg-mobile": ["32px", { "lineHeight": "1.2", "fontWeight": "600" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .glass-panel {
+            background: rgba(27, 27, 34, 0.7); /* surface-container-low with opacity */
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        
+        .pulse-ring {
+            animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+        
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); opacity: 0.5; }
+            100% { transform: scale(2.5); opacity: 0; }
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body-md min-h-screen pb-margin-mobile">
+<!-- Sticky Header/Back Navigation -->
+<header class="fixed top-0 w-full z-50 glass-panel px-margin-mobile h-16 flex items-center justify-between border-b-0 border-white/10 shadow-none">
+<button class="flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined">arrow_back</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider">Back to Library</span>
+</button>
+<div class="flex items-center gap-3">
+<button class="p-2 text-on-surface-variant hover:text-on-surface transition-colors rounded-full hover:bg-white/5">
+<span class="material-symbols-outlined">cast</span>
+</button>
+<button class="p-2 text-on-surface-variant hover:text-on-surface transition-colors rounded-full hover:bg-white/5">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</div>
+</header>
+<main class="pt-16">
+<!-- Video Player Section -->
+<section class="relative w-full aspect-video bg-black flex items-center justify-center overflow-hidden">
+<!-- Simulated Video Content -->
+<img class="absolute inset-0 w-full h-full object-cover opacity-80" data-alt="A highly detailed cinematic shot of a futuristic cyberpunk city skyline at night, captured during a live event. The scene is illuminated by vibrant neon lights in shades of electric violet and deep crimson, reflecting off rain-slicked streets. The atmosphere is tense and energetic, fitting a high-end streaming platform's dark mode aesthetic. Volumetric fog and lens flares add depth and drama to the composition." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDkQH7_LYyhTxK2Xmb6ddjFG0Z6yzhItsyNDKzVucgel31gIzthL06LF-yOxIqYA812-aV94-l0fdfpCch0igiGXWsyG6hHI1Z7dNa9sBGyCf9c3NeHvAZ8OKy_NghSrqHhY-sAPof_aSXWMtAbtrXBtm5BcwTgF18nDyUsIAvH3Ti-KNzRbv7_vKUg4vevtHM3vZTdsdrUIuUpGT8vh-tqcXJyLBQlkcAYTv6w_uY2TJf54Ayv3oBtUTVDWVrDjwphA9Pb6p5cWJx0"/>
+<!-- Player Overlay / Controls -->
+<div class="absolute inset-0 bg-gradient-to-t from-background/90 via-transparent to-black/40 flex flex-col justify-between p-4">
+<!-- Top Badges -->
+<div class="flex justify-between items-start">
+<div class="flex gap-2 items-center">
+<!-- LIVE Badge -->
+<div class="relative flex items-center justify-center">
+<div class="absolute w-4 h-4 bg-electric-violet rounded-full pulse-ring"></div>
+<div class="bg-electric-violet text-white px-2 py-1 rounded font-label-sm text-label-sm uppercase flex items-center gap-1 z-10">
+                                🔴 Live
+                            </div>
+</div>
+<!-- Delay Chip -->
+<div class="glass-panel px-2 py-1 rounded font-label-sm text-label-sm text-on-surface-variant backdrop-blur-md">
+                            ~3s delay
+                        </div>
+</div>
+</div>
+<!-- Bottom Controls -->
+<div class="flex items-center justify-between mt-auto pt-4">
+<div class="flex items-center gap-4 text-white">
+<button class="hover:text-primary transition-colors"><span class="material-symbols-outlined">play_arrow</span></button>
+<button class="hover:text-primary transition-colors"><span class="material-symbols-outlined">volume_up</span></button>
+<span class="font-label-sm text-label-sm">LIVE</span>
+</div>
+<div class="flex items-center gap-4 text-white">
+<button class="hover:text-primary transition-colors"><span class="material-symbols-outlined">settings</span></button>
+<button class="hover:text-primary transition-colors"><span class="material-symbols-outlined">fullscreen</span></button>
+</div>
+</div>
+</div>
+</section>
+<!-- Stream Info Section -->
+<section class="px-margin-mobile py-stack-lg">
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface mb-stack-sm">
+                Neon Nights: Cyberpunk 2077 Developer Stream
+            </h1>
+<!-- Meta Row -->
+<div class="flex items-center justify-between mb-stack-md">
+<div class="flex items-center gap-2 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-electric-violet" style="font-variation-settings: 'FILL' 1;">timer</span>
+<span>Live for 42:15</span>
+</div>
+<!-- Viewer Counter -->
+<div class="flex items-center">
+<div class="flex -space-x-2 mr-2">
+<img class="w-6 h-6 rounded-full border border-surface-container-low" data-alt="A small circular avatar of a futuristic character with neon blue hair and glowing implants, set against a dark background. High contrast, sharp focus." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC1NuLZFjrSKcPEh52aE5d6tpHX8fNQMV1yDLlg47ROWNdQ6YgbbYmDmHu9MsKzVtKZvQCFQin5PNeqqDKfliKz7C5jBQWmAYqfJK-v-n6upnLDS12GETbczzeCK1E19_yPtsrIsFaXt5LQfJr2NBYXyxvI5DqhsCQrCZ_5o1DY6d-iSQXaUfNbLQ75LSxfALvdbJulte4y_2_2sUbxrsspCeZSUyQasRAQJ0oMrbPUGc_HZNko_ztoLwhakbKyPHWuzHTU6rhjkQ0p"/>
+<img class="w-6 h-6 rounded-full border border-surface-container-low" data-alt="A small circular avatar of a person wearing a high-tech VR headset, bathed in electric violet light. Cinematic lighting, dark mode aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCYaG2f_SHnF4Rfmxh5BJ98ho8A5fcP6NzFigzKI5-yJEMXSzCR5khxXluV_qrkZalmRiEN8oS0YLz-LUVko_fQ59spnU4cFBp9ol_rOyaETB2FeUMwYbzW9MS3xdFc56cDOO0j_ZY0-VXmg-9dG6KQ9L-X3Tm11oruj_B16J1fPNv_2lm4jfOioHw5opG0F5JobbFOEoYzfvYJewBjKGlg68m2wmVzKSciW7-42Om3MQ7KLAtcA9glnpRrggS7hSN63OSjStlqlyJw"/>
+<img class="w-6 h-6 rounded-full border border-surface-container-low" data-alt="A small circular avatar of a stylized robotic face with glowing red eyes, against a deep black backdrop. Sharp details, futuristic style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBNVsFCJSyibzYpnUUyZY1F28YTaFiyjaQydmy2xlMktX0esuyM6ngHM0o-JzE9ol3TZGToCD6wiKM_5oMWuwsNR8SeKJak-XdaxYq3qPdPn_2jTRxBlnMBdK-CnKZsVhCp0Mn--tHC7mGzXU2gW1e4jiolCIM0JXzpaQ7qupTd1l4ZQ9jAaNW4d1o3fbdIvpUhS5wX6Cn_RIGPt5P91TzrynrbNwN1qH9ewtFY9Swcf6b2eR9TS67GKfhDSP-ficEY96ALNJzzJGhh"/>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">12.4k viewers</span>
+</div>
+</div>
+<!-- Accent Panel / Note -->
+<div class="glass-panel p-4 rounded-xl border-l-4 border-l-electric-violet mb-stack-lg">
+<div class="flex items-start gap-3">
+<span class="material-symbols-outlined text-electric-violet mt-0.5">info</span>
+<p class="font-body-md text-body-md text-on-surface-variant text-sm">
+                        Recording will appear in your library after the stream ends. Chat is currently disabled for this broadcast.
+                    </p>
+</div>
+</div>
+</section>
+<!-- Recommended / Other Live Now Section -->
+<section class="px-margin-mobile">
+<h2 class="font-headline-md text-headline-md text-on-surface mb-stack-md flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">sensors</span>
+                Other Live Now
+            </h2>
+<div class="flex flex-col gap-stack-md">
+<!-- Recommended Card 1 -->
+<a class="group glass-panel rounded-xl overflow-hidden flex gap-4 p-2 transition-all duration-300 hover:bg-white/5 relative" href="#">
+<!-- Hover Glow Effect -->
+<div class="absolute inset-0 bg-primary/0 group-hover:bg-primary/5 transition-colors duration-300 pointer-events-none"></div>
+<div class="relative w-32 aspect-video flex-shrink-0 rounded-lg overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="A thumbnail image showing an intense e-sports tournament stage viewed from the audience. Neon lights cut through the darkness, highlighting the massive screens showing gameplay. The color palette is dominated by deep blacks, bright hot coral, and electric violet. Cinematic, high-energy atmosphere." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCBzA6VImCTHZkqvLvlxGlWGLLfGvWJSWpIS1pLeb6Ckzl0TyCnxhv3ttOTZHFvFXFXHK0MVhIRvVXG7hBZvIH-w_sitPVzLXYQ5B5nkTn8iJvRxfZFdCisZ11Div8nYOMNahK8HKhwYB4vLhDjON4lkBfxk-__wre-S51-JKJHV9WSrFjTGEnGJYORf93TdwzeXUMviX2Cb7Tna6bcAdVf07PU-ltekWFJ1yMkwIUrjZ1EdjpvizyS_4vwLKIG8S6YPwc4IGDK42Fp"/>
+<div class="absolute top-1 left-1 bg-electric-violet text-white px-1 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider">
+                            Live
+                        </div>
+</div>
+<div class="flex flex-col justify-center flex-grow py-1">
+<h3 class="font-headline-md text-headline-md text-sm text-on-surface line-clamp-2 leading-tight group-hover:text-primary transition-colors">
+                            Global Championship Finals - Main Stage
+                        </h3>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-1">E-Sports Network</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant opacity-70 mt-0.5">85k watching</p>
+</div>
+</a>
+<!-- Recommended Card 2 -->
+<a class="group glass-panel rounded-xl overflow-hidden flex gap-4 p-2 transition-all duration-300 hover:bg-white/5 relative" href="#">
+<div class="absolute inset-0 bg-primary/0 group-hover:bg-primary/5 transition-colors duration-300 pointer-events-none"></div>
+<div class="relative w-32 aspect-video flex-shrink-0 rounded-lg overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="A thumbnail image of a DJ performing live in a massive, dark warehouse club. Laser lights in primary hot coral and electric violet sweep across the crowd. The scene is atmospheric, captured with a shallow depth of field focusing on the DJ equipment. High contrast, cinematic noir style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAKxbYV3LWNFH4Msq9gEpt_yIJPTtrFM0b5He4ddlSA3PwRMz0zpnQTmpNdhUUSiTMtnahutML1jTm5OaXk-hBZU1j6acA9blLN5ygCB_oZh21rCz4xSUZyZC8xiUd7d8Ns127dNTmTtlYuOmsQietzsZav-m6gr-vtcaBl2qn0FRKI1sOT2ErT4ly0n7K884Bcfs4XomVfS_hmQVBp9v37rKrGQx0uzJphvrjjA7PD5hihz4wHJymT0_vAf3jW03rKCTZEM_xA_KUx"/>
+<div class="absolute top-1 left-1 bg-electric-violet text-white px-1 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider">
+                            Live
+                        </div>
+</div>
+<div class="flex flex-col justify-center flex-grow py-1">
+<h3 class="font-headline-md text-headline-md text-sm text-on-surface line-clamp-2 leading-tight group-hover:text-primary transition-colors">
+                            Underground Sessions Vol. 4 - Live Mix
+                        </h3>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-1">Sonic Waves</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant opacity-70 mt-0.5">3.2k watching</p>
+</div>
+</a>
+<!-- Recommended Card 3 (Recording) -->
+<a class="group glass-panel rounded-xl overflow-hidden flex gap-4 p-2 transition-all duration-300 hover:bg-white/5 relative opacity-80 hover:opacity-100" href="#">
+<div class="absolute inset-0 bg-primary/0 group-hover:bg-primary/5 transition-colors duration-300 pointer-events-none"></div>
+<div class="relative w-32 aspect-video flex-shrink-0 rounded-lg overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="A thumbnail for a recorded video showing a sleek, futuristic concept car driving through a neon-lit city at night. Motion blur creates a sense of speed. The lighting emphasizes the car's curves with reflections of hot coral and electric violet. Cinematic, premium aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA7BKJ2-bOwKiiP2TEgB26SVBUZZXkDwq4P09tK9U7uxIv3TIT3gqPDPMzpSjmyYbSs6jStKAF8miwtfjPyw7J7XC8XHmlc7JAzgZRYsaE22-UK4c8JSCfTEHWDODJOc84vt5T6R-hHrhg4H7WvGW-xLUY8xWqnafxSrIaaA7p8WNU_MN-XeslU-modFiVJ5hc5ZYjA61rVD-QSVbB-9sLc5r8NanBDPpm2Ly1_I6A4lyaz0wTJVHLEHKLtbH0yT3CKJeVjLAnNUY0j"/>
+<div class="absolute bottom-1 right-1 bg-black/80 text-white px-1 py-0.5 rounded text-[10px] font-bold tracking-wider backdrop-blur-sm">
+                            1:45:20
+                        </div>
+</div>
+<div class="flex flex-col justify-center flex-grow py-1">
+<h3 class="font-headline-md text-headline-md text-sm text-on-surface line-clamp-2 leading-tight group-hover:text-primary transition-colors">
+                            AutoTech Expo Keynote (VOD)
+                        </h3>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-1">Tech Reviewer</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant opacity-70 mt-0.5">Recorded yesterday</p>
+</div>
+</a>
+</div>
+</section>
+</main>
+</body></html>
