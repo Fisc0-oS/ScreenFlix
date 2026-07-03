@@ -41,8 +41,12 @@ class Config:
         CONFIG_DIR.mkdir(parents=True, exist_ok=True)
         CONFIG_PATH.write_text(json.dumps(self._data, indent=2))
 
-    def get(self, key: str):
-        return self._data.get(key, DEFAULTS.get(key))
+    def get(self, key: str, default=None):
+        if key in self._data:
+            return self._data[key]
+        if key in DEFAULTS:
+            return DEFAULTS[key]
+        return default
 
     def set(self, key: str, value) -> None:
         self._data[key] = value
