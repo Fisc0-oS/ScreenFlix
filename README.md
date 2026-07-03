@@ -74,9 +74,34 @@ RTMP publishing. To go live from any encoder (OBS, ffmpeg, the recorder's
 rtmp://<PUBLIC_HOST>:1935/live/{any-stream-key}?user=<RTMP_PUBLISH_USER>&pass=<RTMP_PUBLISH_PASS>
 ```
 
+**Credentials must be query-string params, not `rtmp://user:pass@host/...`
+userinfo** - that's the more common-looking form for e.g. FTP/HTTP URLs, but
+MediaMTX's `authInternalUsers` only reads RTMP publish auth from the query
+string. The userinfo form connects but always fails with `authentication
+failed: authentication failed` in the MediaMTX logs, even with the right
+username/password.
+
 The stream appears in the web UI's "Live Now" section within ~10s (polled
 every 10s) and at `http://<PUBLIC_HOST>:8000/live/{stream-key}`. Playback
 (reading) is open - anyone on the LAN can watch without credentials.
+
+### Troubleshooting: RTMP publish fails / "authentication failed"
+
+1. Check you're using the query-string credential form above, not
+   `user:pass@host` - this is the most common cause.
+2. Confirm the vars actually resolve: `docker compose config` should show
+   `MTX_AUTHINTERNALUSERS_1_USER`/`_PASS` under the `mediamtx` service with
+   your real values, not blank. If they're blank, `.env` is missing or
+   doesn't define `RTMP_PUBLISH_USER`/`RTMP_PUBLISH_PASS` - compose will
+   also print `variable is not set. Defaulting to a blank string.` warnings
+   in that case.
+3. `docker compose exec mediamtx env` will fail with `exec: "env": executable
+   file not found` - MediaMTX's image ships no shell/coreutils, so this
+   isn't a way to check its environment. Use `docker compose config` (above)
+   or inspect the *effective* MediaMTX config instead:
+   `docker compose exec server python3 -c "import httpx; print(httpx.get('http://mediamtx:9997/v3/config/global/get').json()['authInternalUsers'])"`
+   - index 1 should show your publish user with a `publish` permission
+   (index 0 is the anonymous read/api user and should stay untouched).
 
 ## 3. Recorder client setup
 
