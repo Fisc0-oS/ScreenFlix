@@ -67,7 +67,16 @@ def _hevc_quality_args(encoder: str, stream_idx: int = 0) -> list[str]:
 
 def _capture_input_args(settings: RecordSettings, os_name: str) -> list[str]:
     if os_name == "windows":
-        video = ["-f", "lavfi", "-i", f"ddagrab=draw_mouse={1 if settings.capture_cursor else 0}"]
+        # ddagrab (Desktop Duplication) hands back frames as a D3D11 hardware
+        # surface, not normal system-memory frames. With no explicit filter
+        # (local recording at the "Source" preset) ffmpeg auto-inserts the
+        # hw->sw conversion for you, but a `-filter_complex` graph (Go Live's
+        # split into local+RTMP branches) does NOT get that automatic
+        # conversion - `split` chokes on hardware frames and ffmpeg exits
+        # immediately during graph configuration. Converting right here in
+        # the lavfi source description makes both paths see plain frames.
+        draw_mouse = 1 if settings.capture_cursor else 0
+        video = ["-f", "lavfi", "-i", f"ddagrab=draw_mouse={draw_mouse},hwdownload,format=bgra"]
         if settings.audio_enabled:
             return video + ["-f", "dshow", "-i", "audio=virtual-audio-capturer"]
         return video
@@ -104,7 +113,7 @@ def build_local_command(settings: RecordSettings, ffmpeg_bin: str = "ffmpeg") ->
         cmd += ["-vf", scale]
 
     cmd += ["-c:v", settings.encoder, *_hevc_quality_args(settings.encoder)]
-    cmd += ["-g", str(settings.fps * 2)]
+    cmd += ["-g", str(settings.fps * 2), "-pix_fmt", "yuv420p"]
     if settings.audio_enabled:
         cmd += ["-c:a", "aac", "-b:a", "128k"]
     cmd += ["-movflags", "+faststart", settings.output_path]
