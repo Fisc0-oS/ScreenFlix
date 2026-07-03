@@ -47,7 +47,7 @@ curl http://localhost:8000/healthz   # {"status": "ok"}
 | `API_KEY` | Required in the `X-API-Key` header for all mutating endpoints (upload, delete). Read-only endpoints (list, stream, thumbnails, live) are open on the LAN. |
 | `STORAGE_ROOT` | Where originals, HLS renditions, thumbnails and the SQLite DB live. |
 | `MEDIAMTX_API_URL` | Internal URL the server uses to query MediaMTX's admin API (`/api/live`). Not reachable from outside the compose network by design. |
-| `PUBLIC_HLS_PORT` / `PUBLIC_HOST` | Used to build the `hls_url` the browser is told to play for live streams - must be reachable from viewers' machines, not just the server. |
+| `PUBLIC_HLS_PORT` | Port `/api/live`'s `hls_url` points viewers at for HLS playback (the hostname part comes from the request's own `Host` header, so it works for whichever address a viewer actually used to reach the server - `PUBLIC_HOST` is only a fallback if that header is ever missing). |
 | `RTMP_PUBLISH_USER` / `RTMP_PUBLISH_PASS` | Credentials required to publish (not read) an RTMP stream to MediaMTX. Anonymous publish is rejected. |
 | `HLS_RETENTION_DAYS` | Videos unwatched for this many days have their HLS renditions purged (regenerated on next playback request) to save disk; originals are never deleted by this job. |
 
