@@ -1,22 +1,176 @@
 # ScreenFlix
 
-A private "Netflix for screen recordings" — FastAPI + MediaMTX server, static
-web UI, and a cross-platform PyQt6 recorder client.
+A private "Netflix for screen recordings" for a home/office LAN: a FastAPI +
+MediaMTX server that stores recordings, transcodes them to HLS, and serves a
+web UI (Library / Player / Live / Upload), plus a cross-platform PyQt6
+recorder client (Windows 11, macOS, Linux/X11) that captures the screen with
+FFmpeg and can push a live RTMP stream while recording.
 
-Status: work in progress, built milestone by milestone per
-`PROMPT_FOR_CLAUDE_CODE.md`. Full setup docs land in the final polish
-milestone; for now:
-
-```bash
-cp .env.example .env   # edit API_KEY / RTMP_PUBLISH_PASS
-docker compose up --build
+```
+screenflix/
+├── server/        FastAPI app, SQLite models, transcoding pipeline
+├── web/           static UI served by the server (vanilla JS + Tailwind + hls.js)
+├── recorder/       PyQt6 desktop client
+├── mediamtx.yml    live RTMP ingest / LL-HLS output config
+└── docker-compose.yml
 ```
 
-Server is then at http://localhost:8000, MediaMTX RTMP at
-`rtmp://localhost:1935/live/{stream_key}`.
+## 1. Server setup (Linux, Docker)
 
-For local development without Docker (requires `ffmpeg`/`ffprobe` on PATH):
+Requires Docker and the Compose plugin on the machine that will host
+ScreenFlix.
 
 ```bash
-scripts/dev.sh
+git clone <this repo> screenflix && cd screenflix
+cp .env.example .env
+# edit .env: set API_KEY and RTMP_PUBLISH_PASS to real random values,
+# and PUBLIC_HOST to the server's LAN IP or hostname (not "localhost" -
+# that's only correct if you're browsing from the server itself).
+docker compose up --build -d
 ```
+
+- Web UI: `http://<PUBLIC_HOST>:8000`
+- RTMP publish (from the recorder or OBS): `rtmp://<PUBLIC_HOST>:1935/live/{stream_key}?user=<RTMP_PUBLISH_USER>&pass=<RTMP_PUBLISH_PASS>`
+- Recordings/HLS/thumbnails live under the `videos_data` Docker volume
+  (`STORAGE_ROOT`, default `/srv/videos` inside the container).
+
+Check it's healthy:
+
+```bash
+curl http://localhost:8000/healthz   # {"status": "ok"}
+```
+
+### Configuration reference (`.env`)
+
+| Variable | Purpose |
+|---|---|
+| `API_KEY` | Required in the `X-API-Key` header for all mutating endpoints (upload, delete). Read-only endpoints (list, stream, thumbnails, live) are open on the LAN. |
+| `STORAGE_ROOT` | Where originals, HLS renditions, thumbnails and the SQLite DB live. |
+| `MEDIAMTX_API_URL` | Internal URL the server uses to query MediaMTX's admin API (`/api/live`). Not reachable from outside the compose network by design. |
+| `PUBLIC_HLS_PORT` / `PUBLIC_HOST` | Used to build the `hls_url` the browser is told to play for live streams - must be reachable from viewers' machines, not just the server. |
+| `RTMP_PUBLISH_USER` / `RTMP_PUBLISH_PASS` | Credentials required to publish (not read) an RTMP stream to MediaMTX. Anonymous publish is rejected. |
+| `HLS_RETENTION_DAYS` | Videos unwatched for this many days have their HLS renditions purged (regenerated on next playback request) to save disk; originals are never deleted by this job. |
+
+### Development without Docker
+
+Requires `ffmpeg`/`ffprobe` on `PATH` (see the per-OS install commands in
+section 3 - the same packages work for running the server locally).
+
+```bash
+scripts/dev.sh   # creates a venv, installs deps, runs uvicorn --reload on :8000
+```
+
+This skips MediaMTX entirely, so `/api/live` will just report no live
+streams; run `docker compose up mediamtx` alongside it if you need live
+streaming locally too.
+
+## 2. Live streaming
+
+MediaMTX runs LL-HLS (~1-3s glass-to-glass latency) and rejects anonymous
+RTMP publishing. To go live from any encoder (OBS, ffmpeg, the recorder's
+"Go Live" toggle):
+
+```
+rtmp://<PUBLIC_HOST>:1935/live/{any-stream-key}?user=<RTMP_PUBLISH_USER>&pass=<RTMP_PUBLISH_PASS>
+```
+
+The stream appears in the web UI's "Live Now" section within ~10s (polled
+every 10s) and at `http://<PUBLIC_HOST>:8000/live/{stream-key}`. Playback
+(reading) is open - anyone on the LAN can watch without credentials.
+
+## 3. Recorder client setup
+
+The recorder needs Python 3.11+ and `ffmpeg`/`ffprobe` on `PATH`.
+
+### Windows 11
+
+```powershell
+winget install ffmpeg          # or: choco install ffmpeg
+py -3 -m venv .venv
+.venv\Scripts\pip install -r recorder\requirements.txt
+.venv\Scripts\python -m recorder.main
+```
+
+Screen capture uses `ddagrab` (Desktop Duplication - handles 4K@60), falling
+back to `gdigrab` automatically if it's unavailable. Audio capture needs a
+"Stereo Mix" or virtual-audio-cable device enabled in Windows Sound settings
+for `dshow` to see `audio=virtual-audio-capturer`.
+
+### macOS
+
+```bash
+brew install ffmpeg
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r recorder/requirements.txt
+python -m recorder.main
+```
+
+The first run will prompt for **Screen Recording** permission (System
+Settings → Privacy & Security) - required for `avfoundation` capture and for
+`pynput`'s global hotkey listener. If audio doesn't show up, check available
+device indices with:
+
+```bash
+ffmpeg -f avfoundation -list_devices true -i ""
+```
+
+### Linux (X11 only - Wayland is not supported)
+
+```bash
+# Debian/Ubuntu
+sudo apt install ffmpeg pulseaudio-utils build-essential python3-dev python3-venv
+# Fedora
+sudo dnf install ffmpeg pulseaudio-utils gcc python3-devel   # ffmpeg needs RPM Fusion enabled
+# Arch
+sudo pacman -S ffmpeg pulseaudio base-devel
+
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r recorder/requirements.txt
+python -m recorder.main
+```
+
+`build-essential`/`gcc`/`python3-dev` (or your distro's equivalents) are
+needed because `pynput`'s Linux backend (used for the global Ctrl+R hotkey)
+compiles a small `evdev` extension on install.
+
+If you're on Wayland, the app still runs but screen capture and the global
+hotkey are disabled with an on-screen message - log into an X11 session
+(most desktop environments offer one at the login screen), or use
+[wf-recorder](https://github.com/ammen99/wf-recorder) instead.
+
+### Using the recorder
+
+- **Record tab**: pick an encoder (auto-detected HEVC hardware encoder, or
+  `libx265` software), resolution cap (downscale-only, never upscales),
+  FPS, and optionally "Go Live" with a stream key. Ctrl+R (Cmd+R on macOS)
+  starts/stops recording globally, even when the window isn't focused.
+- **Upload tab**: lists local recordings; uploads via the same chunked,
+  resumable protocol as the web UI (5MB chunks, MD5-verified). If the app
+  is closed or the network drops mid-upload, re-selecting the file and
+  uploading again resumes from the last chunk instead of restarting.
+- **Library tab**: opens the web UI in your default browser.
+
+Encoder auto-detection actually runs a throwaway test encode for each
+hardware candidate (NVENC, QuickSync, VAAPI, AMF, VideoToolbox) rather than
+trusting ffmpeg's compiled-in encoder list, since that list includes
+encoders ffmpeg *can* use in principle even when the matching GPU/driver
+isn't present. If none of the hardware encoders pass, it falls back to
+`libx265` (software).
+
+## 4. Acceptance checks
+
+- `docker compose up` on a clean Linux box brings up a working system with
+  no manual steps beyond editing `.env`.
+- Uploading a large file (web or recorder) never buffers the whole file in
+  RAM - both stream to disk / read in fixed-size chunks.
+- A 4K/HEVC original plays via the player's "Original" quality with full
+  seek support (HTTP Range).
+- HLS auto-switches between 1080p/480p renditions; the "Original" option
+  always falls back to the source file directly.
+- `ruff check server/ recorder/` is clean; no `eval`, no unsanitized paths
+  in the streaming routes (quality/segment names are validated against a
+  whitelist regex before touching disk).
+- No secrets are committed - `.env` is gitignored; only `.env.example` (with
+  placeholder values) is tracked.

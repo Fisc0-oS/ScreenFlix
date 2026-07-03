@@ -11,7 +11,14 @@
   <div id="app-nav"></div>
 
   <main class="pt-24 md:pt-32 pb-28 md:pb-20 px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto">
-    <div class="flex flex-col lg:flex-row gap-gutter">
+    <div id="not-found-view" class="hidden flex-col items-center justify-center text-center py-section-gap gap-stack-sm">
+      <span class="material-symbols-outlined text-on-surface-variant" style="font-size: 48px;">movie_filter</span>
+      <p class="font-headline-md text-headline-md">Recording not found</p>
+      <p class="font-body-md text-body-md text-on-surface-variant">It may have been deleted or the link is wrong.</p>
+      <a href="/" class="btn-secondary px-4 py-2 mt-stack-sm inline-block">Back to Library</a>
+    </div>
+
+    <div id="player-view" class="flex flex-col lg:flex-row gap-gutter">
       <div class="flex-1 min-w-0">
         <div id="player-container" class="relative aspect-video bg-black rounded-lg overflow-hidden group">
           <video id="video-el" class="w-full h-full" playsinline></video>

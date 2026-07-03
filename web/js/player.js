@@ -23,7 +23,9 @@ async function loadVideo() {
   try {
     videoData = await getVideo(videoId);
   } catch {
-    showToast("Recording not found", { variant: "error" });
+    document.getElementById("player-view").classList.add("hidden");
+    document.getElementById("not-found-view").classList.remove("hidden");
+    document.getElementById("not-found-view").classList.add("flex");
     return;
   }
   renderMeta(videoData);
