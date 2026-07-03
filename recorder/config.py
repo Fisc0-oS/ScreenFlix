@@ -21,6 +21,7 @@ DEFAULTS = {
     "delete_after_upload": False,
     "output_dir": str(Path.home() / "Videos" / "ScreenFlix"),
     "hotkey": "ctrl+r",
+    "windows_capture_backend": "gdigrab",  # "gdigrab" (default) or "ddagrab" opt-in
 }
 
 

@@ -116,10 +116,14 @@ py -3 -m venv .venv
 .venv\Scripts\python -m recorder.main
 ```
 
-Screen capture uses `ddagrab` (Desktop Duplication - handles 4K@60), falling
-back to `gdigrab` automatically if it's unavailable. Audio capture needs a
-"Stereo Mix" or virtual-audio-cable device enabled in Windows Sound settings
-for `dshow` to see `audio=virtual-audio-capturer`.
+Screen capture defaults to `gdigrab` - no GPU/driver dependency, works on
+every Windows machine. The Record tab has a "Windows capture" selector to
+opt into `ddagrab` (Desktop Duplication) instead, which handles 4K@60
+better *if* your GPU driver is recent enough to downconvert its D3D11
+frames - on an older driver it fails outright (`Function not implemented`)
+rather than degrading gracefully, which is why it isn't the default. Audio
+capture needs a "Stereo Mix" or virtual-audio-cable device enabled in
+Windows Sound settings for `dshow` to see `audio=virtual-audio-capturer`.
 
 ### macOS
 

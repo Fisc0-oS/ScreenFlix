@@ -32,6 +32,13 @@ class RecordSettings:
     # macOS-only (avfoundation device indices, e.g. "1" and "0")
     video_device_index: str = "1"
     audio_device_index: str = "0"
+    # Windows-only: "gdigrab" (default - works everywhere, no GPU driver
+    # dependency) or "ddagrab" (Desktop Duplication - handles 4K@60 better,
+    # but needs a recent enough GPU driver to downconvert its D3D11 hardware
+    # frames; fails outright on older drivers with "Function not
+    # implemented" rather than degrading gracefully, so it's opt-in, not
+    # auto-detected).
+    windows_capture_backend: str = "gdigrab"
 
 
 def _scale_filter(preset: str) -> str | None:
@@ -67,16 +74,27 @@ def _hevc_quality_args(encoder: str, stream_idx: int = 0) -> list[str]:
 
 def _capture_input_args(settings: RecordSettings, os_name: str) -> list[str]:
     if os_name == "windows":
-        # ddagrab (Desktop Duplication) hands back frames as a D3D11 hardware
-        # surface, not normal system-memory frames. With no explicit filter
-        # (local recording at the "Source" preset) ffmpeg auto-inserts the
-        # hw->sw conversion for you, but a `-filter_complex` graph (Go Live's
-        # split into local+RTMP branches) does NOT get that automatic
-        # conversion - `split` chokes on hardware frames and ffmpeg exits
-        # immediately during graph configuration. Converting right here in
-        # the lavfi source description makes both paths see plain frames.
         draw_mouse = 1 if settings.capture_cursor else 0
-        video = ["-f", "lavfi", "-i", f"ddagrab=draw_mouse={draw_mouse},hwdownload,format=bgra"]
+        if settings.windows_capture_backend == "ddagrab":
+            # ddagrab (Desktop Duplication) hands back frames as a D3D11
+            # hardware surface, not normal system-memory frames. With no
+            # explicit filter (local recording at the "Source" preset)
+            # ffmpeg auto-inserts the hw->sw conversion for you, but a
+            # `-filter_complex` graph (Go Live's split into local+RTMP
+            # branches) does NOT get that automatic conversion - `split`
+            # chokes on hardware frames and ffmpeg exits immediately during
+            # graph configuration. Converting right here in the lavfi source
+            # description makes both paths see plain frames - but on GPUs
+            # with an older driver, ddagrab can't do that hw->sw conversion
+            # at all ("Function not implemented") and this whole backend is
+            # a dead end regardless of filtergraph shape; use gdigrab then.
+            video = ["-f", "lavfi", "-i", f"ddagrab=draw_mouse={draw_mouse},hwdownload,format=bgra"]
+        else:
+            # gdigrab (GDI screen capture): always plain system-memory BGRA
+            # frames, no GPU/driver dependency, works identically in simple
+            # and complex filtergraphs. Slower and capped below 4K@60 vs. a
+            # working ddagrab, but it's the reliable default.
+            video = ["-f", "gdigrab", "-framerate", str(settings.fps), "-draw_mouse", str(draw_mouse), "-i", "desktop"]
         if settings.audio_enabled:
             return video + ["-f", "dshow", "-i", "audio=virtual-audio-capturer"]
         return video

@@ -121,6 +121,21 @@ class RecordTab(QWidget):
         form.addWidget(self.fps_spin)
         layout.addLayout(form)
 
+        self.capture_backend_combo = QComboBox()
+        self.capture_backend_combo.addItem("gdigrab (recommended)", "gdigrab")
+        self.capture_backend_combo.addItem("ddagrab (Desktop Duplication - needs a recent GPU driver)", "ddagrab")
+        saved_backend_idx = self.capture_backend_combo.findData(config.get("windows_capture_backend"))
+        if saved_backend_idx >= 0:
+            self.capture_backend_combo.setCurrentIndex(saved_backend_idx)
+        self.capture_backend_combo.currentIndexChanged.connect(
+            lambda: config.set("windows_capture_backend", self.capture_backend_combo.currentData())
+        )
+        if platform_utils.current_os() == "windows":
+            capture_row = QHBoxLayout()
+            capture_row.addWidget(QLabel("Windows capture:"))
+            capture_row.addWidget(self.capture_backend_combo)
+            layout.addLayout(capture_row)
+
         live_row = QHBoxLayout()
         self.go_live_check = QCheckBox("Go Live")
         self.stream_key_input = QLineEdit()
@@ -230,6 +245,7 @@ class RecordTab(QWidget):
             go_live=self.go_live_check.isChecked(),
             rtmp_url=rtmp_url,
             display=platform_utils.default_x11_display(),
+            windows_capture_backend=self.capture_backend_combo.currentData(),
         )
         self.recorder = Recorder(settings, ffmpeg_bin=platform_utils.find_ffmpeg() or "ffmpeg")
         self.recorder.start()
