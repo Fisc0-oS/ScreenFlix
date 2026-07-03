@@ -8,7 +8,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .config import settings
 from .models import init_db
-from .routes import stream, upload, videos
+from .routes import live, stream, upload, videos
 from .services.cleanup import purge_stale_hls
 from .services.queue import transcode_queue
 
@@ -47,6 +47,7 @@ app.include_router(upload.router)
 app.include_router(videos.router)
 app.include_router(stream.router)
 app.include_router(stream.thumb_router)
+app.include_router(live.router)
 
 app.mount("/static", StaticFiles(directory=WEB_DIR), name="static")
 

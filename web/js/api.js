@@ -46,7 +46,7 @@ export async function deleteVideo(id, apiKey) {
   return request(`/api/videos/${encodeURIComponent(id)}`, { method: "DELETE", apiKey });
 }
 
-/** /api/live doesn't exist until Milestone 4 - fail soft to "no live streams". */
+/** Fail soft to "no live streams" if MediaMTX is unreachable. */
 export async function getLive() {
   try {
     return await request("/api/live");

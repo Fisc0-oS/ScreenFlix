@@ -2,10 +2,73 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>ScreenFlix — Live</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+  <link rel="stylesheet" href="/static/css/app.css" />
 </head>
 <body>
-  <h1>ScreenFlix — Live</h1>
-  <p>The full Live UI arrives in Milestone 4.</p>
+  <div id="app-nav"></div>
+
+  <main class="pt-24 md:pt-32 pb-28 md:pb-20 px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto">
+    <div id="live-view" class="hidden">
+      <div id="player-container" class="relative aspect-video bg-black rounded-lg overflow-hidden group glass-panel shadow-[0_0_40px_rgba(0,0,0,0.5)]">
+        <video id="video-el" class="w-full h-full" playsinline autoplay muted></video>
+
+        <div class="absolute top-4 left-4 flex gap-3 items-center z-10">
+          <div class="live-pulse bg-violet text-white font-label-sm text-label-sm px-3 py-1.5 rounded-full flex items-center gap-2 font-bold tracking-wider uppercase">
+            <span class="w-2 h-2 bg-white rounded-full"></span> Live
+          </div>
+          <div class="glass-panel text-on-surface-variant font-label-sm text-label-sm px-3 py-1.5 rounded-full">
+            ~3s delay
+          </div>
+        </div>
+
+        <div class="absolute top-4 right-4 flex gap-3 items-center z-10">
+          <div class="glass-panel font-label-sm text-label-sm px-3 py-1.5 rounded-full flex items-center gap-1">
+            <span class="material-symbols-outlined text-[16px]">visibility</span>
+            <span id="viewer-count">0</span>
+          </div>
+        </div>
+
+        <div class="absolute bottom-0 inset-x-0 p-3 md:p-4 bg-gradient-to-t from-black/85 to-transparent opacity-100 md:opacity-0 md:group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+          <div class="flex items-center justify-between text-white">
+            <div class="flex items-center gap-3">
+              <button id="play-btn" type="button" class="flex items-center justify-center">
+                <span id="play-icon" class="material-symbols-outlined">pause</span>
+              </button>
+              <div class="flex items-center gap-1 group/vol">
+                <button id="mute-btn" type="button" class="flex items-center justify-center">
+                  <span id="volume-icon" class="material-symbols-outlined">volume_off</span>
+                </button>
+                <input id="volume-slider" type="range" min="0" max="1" step="0.05" value="1"
+                  class="w-0 group-hover/vol:w-16 transition-all duration-200 accent-coral" />
+              </div>
+              <span class="font-body-md text-body-md text-white/90 whitespace-nowrap" id="uptime">LIVE &middot; 0:00</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <button id="fullscreen-btn" type="button" class="flex items-center justify-center">
+                <span class="material-symbols-outlined">fullscreen</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-stack-md">
+        <h1 id="stream-title" class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg font-semibold capitalize"></h1>
+      </div>
+    </div>
+
+    <div id="offline-view" class="hidden flex-col items-center justify-center text-center py-section-gap gap-stack-sm">
+      <span class="material-symbols-outlined text-on-surface-variant" style="font-size: 48px;">sensors_off</span>
+      <p class="font-headline-md text-headline-md">Stream ended</p>
+      <p class="font-body-md text-body-md text-on-surface-variant">The recording will appear in your library shortly.</p>
+      <a href="/" class="btn-secondary px-4 py-2 mt-stack-sm inline-block">Back to Library</a>
+    </div>
+  </main>
+
+  <script src="/static/vendor/hls.min.js"></script>
+  <script type="module" src="/static/js/live.js"></script>
 </body>
 </html>
