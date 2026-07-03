@@ -2,10 +2,43 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>ScreenFlix — Library</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+  <link rel="stylesheet" href="/static/css/app.css" />
 </head>
 <body>
-  <h1>ScreenFlix — Library</h1>
-  <p>Server core is up. The full Library UI arrives in Milestone 3.</p>
+  <div id="app-nav"></div>
+
+  <main class="pt-24 md:pt-32 pb-28 md:pb-20 px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto space-y-stack-lg md:space-y-section-gap">
+    <section id="live-now-section" class="hidden space-y-stack-md">
+      <h2 class="font-headline-md text-headline-md flex items-center gap-2">
+        <span class="relative flex w-2 h-2">
+          <span class="live-pulse absolute inline-flex w-2 h-2 rounded-full bg-violet"></span>
+        </span>
+        Live Now
+      </h2>
+      <div id="live-now-grid" class="grid grid-cols-1 md:grid-cols-2 gap-gutter"></div>
+    </section>
+
+    <section id="hero-section" class="hidden">
+      <div id="hero-card"></div>
+    </section>
+
+    <section class="space-y-stack-md">
+      <div id="filter-chips" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+    </section>
+
+    <section>
+      <div id="video-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-gutter gap-y-stack-lg"></div>
+      <div id="empty-state" class="hidden flex-col items-center justify-center text-center py-section-gap gap-stack-sm">
+        <span class="material-symbols-outlined text-on-surface-variant" style="font-size: 48px;">video_library</span>
+        <p class="font-headline-md text-headline-md">No recordings yet — hit record!</p>
+        <p class="font-body-md text-body-md text-on-surface-variant">Upload a recording to see it here.</p>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/static/js/library.js"></script>
 </body>
 </html>

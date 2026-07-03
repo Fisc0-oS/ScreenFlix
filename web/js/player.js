@@ -1,0 +1,390 @@
+import { getVideo, getVideos, deleteVideo, directUrl, masterPlaylistUrl, thumbnailUrl } from "./api.js";
+import {
+  renderNav,
+  escapeHtml,
+  formatDuration,
+  formatViews,
+  formatRelativeDate,
+  qualityBadge,
+  ensureApiKey,
+  showToast,
+} from "./ui.js";
+
+const videoId = window.location.pathname.split("/").filter(Boolean)[1];
+const videoEl = document.getElementById("video-el");
+
+let hls = null;
+let videoData = null;
+let usingDirect = false;
+
+renderNav({ active: null });
+
+async function loadVideo() {
+  try {
+    videoData = await getVideo(videoId);
+  } catch {
+    showToast("Recording not found", { variant: "error" });
+    return;
+  }
+  renderMeta(videoData);
+  setupPlayback(videoData);
+  loadMoreRecordings(videoData.id);
+}
+
+function renderMeta(v) {
+  document.title = `${v.title} — ScreenFlix`;
+  document.getElementById("video-title").textContent = v.title;
+
+  const badge = qualityBadge(v.height);
+  const metaParts = [
+    formatRelativeDate(v.created_at),
+    formatDuration(v.duration),
+    v.width && v.height ? `${v.width}x${v.height}` : null,
+    `${formatViews(v.view_count)} views`,
+  ].filter(Boolean);
+  document.getElementById("video-meta").innerHTML = [
+    badge ? `<span class="glass-panel px-2 py-0.5 rounded font-label-sm text-label-sm">${badge}</span>` : "",
+    ...metaParts.map((p) => `<span>${escapeHtml(p)}</span>`),
+  ]
+    .filter(Boolean)
+    .join('<span class="opacity-50">&middot;</span>');
+
+  document.getElementById("video-tags").innerHTML = (v.tags || [])
+    .map((t) => `<span class="chip">${escapeHtml(t)}</span>`)
+    .join("");
+
+  const descEl = document.getElementById("video-description");
+  descEl.textContent = v.description || "No description.";
+  setupDescriptionToggle();
+
+  const downloadBtn = document.getElementById("download-btn");
+  downloadBtn.href = directUrl(v.id);
+  downloadBtn.setAttribute("download", `${v.title}.mp4`);
+}
+
+function setupDescriptionToggle() {
+  const descEl = document.getElementById("video-description");
+  const toggle = document.getElementById("desc-toggle");
+  if (descEl.textContent.length < 140) return;
+  descEl.classList.add("line-clamp-2", "md:line-clamp-none");
+  toggle.classList.remove("hidden");
+  toggle.classList.add("block");
+  toggle.addEventListener("click", () => {
+    const collapsed = descEl.classList.toggle("line-clamp-2");
+    toggle.textContent = collapsed ? "Show more" : "Show less";
+  });
+}
+
+function setupPlayback(v) {
+  if (v.hls_ready) {
+    startHls(v);
+  } else {
+    useDirect(false);
+  }
+}
+
+function startHls() {
+  usingDirect = false;
+  const manifestUrl = masterPlaylistUrl(videoData.id);
+
+  if (window.Hls && window.Hls.isSupported()) {
+    hls = new window.Hls({ lowLatencyMode: false });
+    hls.loadSource(manifestUrl);
+    hls.attachMedia(videoEl);
+    hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
+      buildQualityOptions(hls.levels);
+      videoEl.play().catch(() => {});
+    });
+    hls.on(window.Hls.Events.ERROR, (_event, data) => {
+      if (data.fatal) {
+        console.error("hls.js fatal error, falling back to /direct", data);
+        useDirect(true);
+      }
+    });
+  } else if (videoEl.canPlayType("application/vnd.apple.mpegurl")) {
+    // Safari's native HLS manages its own ABR; only expose Original as a choice.
+    videoEl.src = manifestUrl;
+    buildQualityOptions([]);
+    videoEl.play().catch(() => {});
+  } else {
+    useDirect(false);
+  }
+}
+
+function useDirect(preserveTime) {
+  const currentTime = preserveTime ? videoEl.currentTime : 0;
+  if (hls) {
+    hls.destroy();
+    hls = null;
+  }
+  usingDirect = true;
+  videoEl.src = directUrl(videoData.id);
+  setActiveQualityLabel("Original 4K");
+  videoEl.addEventListener(
+    "loadedmetadata",
+    () => {
+      if (preserveTime) videoEl.currentTime = currentTime;
+      videoEl.play().catch(() => {});
+    },
+    { once: true }
+  );
+  if (qualityOptions.length === 0) {
+    buildQualityOptions([]);
+  }
+}
+
+let qualityOptions = [];
+
+function buildQualityOptions(levels) {
+  const options = [];
+  if (levels.length > 0) {
+    options.push({ id: "auto", label: "Auto" });
+    const seen = new Set();
+    levels.forEach((level, idx) => {
+      const label = level.height >= 1080 ? "1080p" : level.height >= 480 ? "480p Data Saver" : `${level.height}p`;
+      if (!seen.has(label)) {
+        seen.add(label);
+        options.push({ id: String(idx), label });
+      }
+    });
+  }
+  options.push({ id: "original", label: "Original 4K" });
+  qualityOptions = options;
+  renderQualityMenus(options);
+}
+
+function renderQualityMenus(options) {
+  const optionHtml = (o) => `
+    <button type="button" data-quality="${o.id}" data-label="${escapeHtml(o.label)}"
+      class="w-full text-left px-3 py-2 rounded-md hover:bg-white/5 font-body-md text-body-md text-on-surface">
+      ${escapeHtml(o.label)}
+    </button>`;
+  const sheetOptionHtml = (o) => `
+    <button type="button" data-quality="${o.id}" data-label="${escapeHtml(o.label)}"
+      class="w-full flex items-center justify-between p-4 rounded-xl border border-transparent hover:bg-white/5">
+      <span class="font-body-md text-body-md">${escapeHtml(o.label)}</span>
+    </button>`;
+
+  const dropdown = document.getElementById("quality-dropdown");
+  const sheetList = document.getElementById("quality-sheet-options");
+  dropdown.innerHTML = options.map(optionHtml).join("");
+  sheetList.innerHTML = options.map(sheetOptionHtml).join("");
+
+  [...dropdown.querySelectorAll("[data-quality]"), ...sheetList.querySelectorAll("[data-quality]")].forEach((btn) => {
+    btn.addEventListener("click", () => {
+      selectQuality(btn.dataset.quality, btn.dataset.label);
+      dropdown.classList.add("hidden");
+      closeQualitySheet();
+    });
+  });
+
+  if (!usingDirect) {
+    setActiveQualityLabel(options[0]?.label || "Auto");
+  }
+}
+
+function selectQuality(optionId, label) {
+  const preserveTime = videoEl.currentTime || 0;
+
+  if (optionId === "original") {
+    useDirect(true);
+    return;
+  }
+
+  if (!hls || usingDirect) {
+    // Coming back from Original (or Safari-native) into an hls.js-managed level.
+    startHls();
+    hls.once(window.Hls.Events.MANIFEST_PARSED, () => {
+      videoEl.currentTime = preserveTime;
+      hls.currentLevel = optionId === "auto" ? -1 : Number(optionId);
+      setActiveQualityLabel(label);
+    });
+    return;
+  }
+
+  hls.currentLevel = optionId === "auto" ? -1 : Number(optionId);
+  setActiveQualityLabel(label);
+}
+
+function setActiveQualityLabel(label) {
+  document.getElementById("quality-label").textContent = label;
+}
+
+function closeQualitySheet() {
+  document.getElementById("quality-sheet").classList.add("translate-y-full");
+  document.getElementById("quality-sheet-backdrop").classList.add("hidden");
+}
+
+document.getElementById("quality-btn").addEventListener("click", () => {
+  const isMobile = window.matchMedia("(max-width: 767px)").matches;
+  if (isMobile) {
+    document.getElementById("quality-sheet").classList.remove("translate-y-full");
+    document.getElementById("quality-sheet-backdrop").classList.remove("hidden");
+  } else {
+    document.getElementById("quality-dropdown").classList.toggle("hidden");
+  }
+});
+document.getElementById("quality-sheet-backdrop").addEventListener("click", closeQualitySheet);
+document.getElementById("quality-sheet-close").addEventListener("click", closeQualitySheet);
+
+function setupControls() {
+  const playBtn = document.getElementById("play-btn");
+  const playIcon = document.getElementById("play-icon");
+  const timeline = document.getElementById("timeline");
+  const progressBar = document.getElementById("timeline-progress");
+  const bufferedBar = document.getElementById("timeline-buffered");
+  const currentTimeEl = document.getElementById("current-time");
+  const durationEl = document.getElementById("duration-time");
+  const muteBtn = document.getElementById("mute-btn");
+  const volumeIcon = document.getElementById("volume-icon");
+  const volumeSlider = document.getElementById("volume-slider");
+  const fullscreenBtn = document.getElementById("fullscreen-btn");
+
+  function togglePlay() {
+    if (videoEl.paused) videoEl.play();
+    else videoEl.pause();
+  }
+  playBtn.addEventListener("click", togglePlay);
+  videoEl.addEventListener("click", togglePlay);
+  videoEl.addEventListener("play", () => {
+    playIcon.textContent = "pause";
+  });
+  videoEl.addEventListener("pause", () => {
+    playIcon.textContent = "play_arrow";
+  });
+
+  videoEl.addEventListener("timeupdate", () => {
+    if (videoEl.duration) {
+      progressBar.style.width = `${(videoEl.currentTime / videoEl.duration) * 100}%`;
+      currentTimeEl.textContent = formatDuration(videoEl.currentTime);
+    }
+  });
+  videoEl.addEventListener("loadedmetadata", () => {
+    durationEl.textContent = formatDuration(videoEl.duration);
+  });
+  videoEl.addEventListener("progress", () => {
+    if (videoEl.buffered.length && videoEl.duration) {
+      const end = videoEl.buffered.end(videoEl.buffered.length - 1);
+      bufferedBar.style.width = `${(end / videoEl.duration) * 100}%`;
+    }
+  });
+
+  timeline.addEventListener("click", (e) => {
+    const rect = timeline.getBoundingClientRect();
+    const ratio = Math.min(Math.max((e.clientX - rect.left) / rect.width, 0), 1);
+    if (videoEl.duration) videoEl.currentTime = ratio * videoEl.duration;
+  });
+
+  function updateVolumeIcon() {
+    if (videoEl.muted || videoEl.volume === 0) volumeIcon.textContent = "volume_off";
+    else if (videoEl.volume < 0.5) volumeIcon.textContent = "volume_down";
+    else volumeIcon.textContent = "volume_up";
+    volumeSlider.value = videoEl.muted ? 0 : videoEl.volume;
+  }
+  muteBtn.addEventListener("click", () => {
+    videoEl.muted = !videoEl.muted;
+    updateVolumeIcon();
+  });
+  volumeSlider.addEventListener("input", () => {
+    videoEl.volume = Number(volumeSlider.value);
+    videoEl.muted = false;
+    updateVolumeIcon();
+  });
+
+  fullscreenBtn.addEventListener("click", () => {
+    const container = document.getElementById("player-container");
+    if (document.fullscreenElement) document.exitFullscreen();
+    else container.requestFullscreen();
+  });
+}
+
+function setupKeyboardShortcuts() {
+  document.addEventListener("keydown", (e) => {
+    const tag = document.activeElement?.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA") return;
+
+    switch (e.key.toLowerCase()) {
+      case " ":
+      case "k":
+        e.preventDefault();
+        if (videoEl.paused) videoEl.play();
+        else videoEl.pause();
+        break;
+      case "f":
+        document.getElementById("fullscreen-btn").click();
+        break;
+      case "m":
+        document.getElementById("mute-btn").click();
+        break;
+      case "arrowleft":
+        videoEl.currentTime = Math.max(0, videoEl.currentTime - 10);
+        break;
+      case "arrowright":
+        videoEl.currentTime = Math.min(videoEl.duration || Infinity, videoEl.currentTime + 10);
+        break;
+      case "arrowup":
+        e.preventDefault();
+        videoEl.volume = Math.min(1, videoEl.volume + 0.1);
+        document.getElementById("volume-slider").value = videoEl.volume;
+        break;
+      case "arrowdown":
+        e.preventDefault();
+        videoEl.volume = Math.max(0, videoEl.volume - 0.1);
+        document.getElementById("volume-slider").value = videoEl.volume;
+        break;
+      default:
+        break;
+    }
+  });
+}
+
+async function loadMoreRecordings(excludeId) {
+  try {
+    const data = await getVideos({ page: 1, limit: 8 });
+    const items = (data.items || []).filter((v) => v.id !== excludeId);
+    document.getElementById("more-recordings").innerHTML = items
+      .map(
+        (v) => `
+      <a href="/player/${encodeURIComponent(v.id)}" class="flex gap-3 group">
+        <div class="relative w-32 aspect-video rounded-md overflow-hidden shrink-0 glass-panel">
+          <div class="absolute inset-0 bg-cover bg-center group-hover:scale-105 transition-transform"
+            style="background-image:url('${thumbnailUrl(v.id)}')"></div>
+          <div class="absolute bottom-1 right-1 bg-black/60 px-1 rounded font-label-sm text-[10px] text-white">${formatDuration(v.duration)}</div>
+        </div>
+        <div class="min-w-0">
+          <h3 class="font-body-md text-body-md font-medium truncate">${escapeHtml(v.title)}</h3>
+          <p class="font-body-md text-sm text-on-surface-variant/60">${formatRelativeDate(v.created_at)}</p>
+        </div>
+      </a>`
+      )
+      .join("");
+  } catch {
+    /* non-critical */
+  }
+}
+
+document.getElementById("share-btn").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(window.location.href);
+    showToast("Link copied to clipboard");
+  } catch {
+    showToast("Couldn't copy link", { variant: "error" });
+  }
+});
+
+document.getElementById("delete-btn").addEventListener("click", async () => {
+  const key = ensureApiKey();
+  if (!key) return;
+  if (!window.confirm("Delete this recording? This cannot be undone.")) return;
+  try {
+    await deleteVideo(videoId, key);
+    showToast("Recording deleted");
+    window.location.href = "/";
+  } catch (err) {
+    showToast(`Delete failed: ${err.message}`, { variant: "error" });
+  }
+});
+
+setupControls();
+setupKeyboardShortcuts();
+loadVideo();

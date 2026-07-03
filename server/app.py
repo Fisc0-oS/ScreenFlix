@@ -61,6 +61,11 @@ async def index():
     return FileResponse(WEB_DIR / "index.html")
 
 
+@app.get("/upload")
+async def upload_page():
+    return FileResponse(WEB_DIR / "upload.html")
+
+
 @app.get("/player/{video_id}")
 async def player_page(video_id: str):
     return FileResponse(WEB_DIR / "player.html")

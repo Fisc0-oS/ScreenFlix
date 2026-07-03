@@ -1,0 +1,143 @@
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-background text-on-surface font-body-md text-body-md;
+    background-image: radial-gradient(circle at 50% 0%, rgba(233, 69, 96, 0.15) 0%, transparent 50%);
+    background-attachment: fixed;
+  }
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 9999px;
+  }
+}
+
+@layer components {
+  /* Elevation & Depth: 12-20px blur, semi-transparent fill, 1px border at 12% white */
+  .glass-panel {
+    background: rgba(19, 19, 26, 0.6);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    @apply border border-white/[0.12];
+  }
+
+  /* High-elevation hover: 32px coral glow at 20% opacity + brighter border */
+  .glow-hover {
+    @apply transition-all duration-300;
+  }
+  .glow-hover:hover {
+    box-shadow: 0 0 32px rgba(233, 69, 96, 0.2);
+    @apply border-white/40;
+  }
+
+  .search-pill {
+    backdrop-filter: blur(30px);
+    -webkit-backdrop-filter: blur(30px);
+    @apply glass-panel rounded-full z-[60];
+  }
+
+  .btn-primary {
+    @apply bg-coral text-white font-body-md font-medium rounded-lg transition-shadow duration-300;
+  }
+  .btn-primary:hover {
+    box-shadow: 0 0 15px rgba(233, 69, 96, 0.6);
+  }
+  .btn-primary:disabled {
+    @apply opacity-50 cursor-not-allowed;
+  }
+  .btn-primary:disabled:hover {
+    box-shadow: none;
+  }
+
+  .btn-secondary {
+    @apply glass-panel text-on-surface font-body-md font-medium rounded-lg border-white/20 transition-colors duration-300 hover:bg-white/5;
+  }
+
+  .btn-danger-ghost {
+    @apply text-error font-body-md font-medium rounded-lg border border-error/30 transition-colors duration-300 hover:bg-error/10;
+  }
+
+  .glass-input {
+    background: rgba(31, 31, 38, 0.4);
+    @apply border border-white/[0.12] rounded-lg transition-all duration-300 text-on-surface placeholder:text-on-surface-variant/50;
+  }
+  .glass-input:focus {
+    @apply outline-none border-coral;
+    box-shadow: 0 0 20px rgba(233, 69, 96, 0.2);
+  }
+
+  .chip {
+    @apply glass-panel rounded-full px-3 py-1.5 font-label-sm text-label-sm uppercase text-on-surface-variant transition-colors duration-200 cursor-pointer whitespace-nowrap;
+  }
+  .chip.active {
+    @apply bg-coral text-white border-coral;
+  }
+
+  /* LIVE badge pulse: scaling ring behind the badge (per DESIGN.md + code5.html) */
+  .live-pulse {
+    @apply relative;
+  }
+  .live-pulse::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background-color: theme("colors.violet");
+    animation: theme("animation.pulse-ring");
+    z-index: -1;
+  }
+
+  .quality-badge {
+    @apply absolute top-2 left-2 glass-panel px-2 py-0.5 rounded font-label-sm text-label-sm text-white;
+  }
+  .duration-badge {
+    @apply absolute bottom-2 right-2 glass-panel bg-black/60 px-2 py-0.5 rounded font-label-sm text-label-sm text-white;
+  }
+
+  .nav-link {
+    @apply text-on-surface-variant hover:text-on-surface transition-colors font-body-md;
+  }
+  .nav-link-active {
+    @apply text-coral font-bold border-b-2 border-coral pb-1;
+  }
+
+  .bottom-tab {
+    @apply flex flex-col items-center gap-1 text-on-surface-variant hover:text-on-surface p-2 rounded-xl transition-colors;
+  }
+  .bottom-tab-active {
+    @apply text-coral bg-white/5;
+  }
+
+  .progress-gradient {
+    background: linear-gradient(90deg, #e94560, theme("colors.primary-container"));
+  }
+
+  .dashed-upload {
+    border: 2px dashed theme("colors.coral");
+    background: rgba(233, 69, 96, 0.05);
+    transition: all 0.3s ease;
+  }
+  .dashed-upload.drag-active {
+    background: rgba(233, 69, 96, 0.1);
+    transform: scale(0.98);
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
