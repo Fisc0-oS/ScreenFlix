@@ -85,6 +85,29 @@ The stream appears in the web UI's "Live Now" section within ~10s (polled
 every 10s) and at `http://<PUBLIC_HOST>:8000/live/{stream-key}`. Playback
 (reading) is open - anyone on the LAN can watch without credentials.
 
+### Live streams are automatically saved to the library
+
+MediaMTX records every `live/` stream to disk (`mediamtx.yml`'s `record`/
+`recordPath`, under `STORAGE_ROOT/live_recordings/`, shared with the server
+via the same Docker volume). A background loop in the server
+(`server/services/live_ingest.py`, polling every 30s) picks up recordings
+whose stream has stopped and are old enough to be safely finalized, then
+feeds them through the exact same pipeline as an upload: metadata, a
+thumbnail, an HLS ladder, and a `status=ready` row tagged `live`, titled
+from the stream key and the finish time. No manual step is needed - stop
+streaming, and within roughly a minute the recording shows up in the
+Library like any other video.
+
+This runs as a poller rather than a MediaMTX hook
+(`runOnRecordSegmentComplete`/`runOnNotReady`) because the official
+`bluenviron/mediamtx` Docker image ships nothing but the `mediamtx` binary
+itself - no shell, no `curl`, no coreutils - so a hook has nothing to
+execute inside that container. Recordings under ~64KB (a stream that
+connected and disconnected within a second or two) are discarded rather
+than cluttering the library; a session longer than `recordSegmentDuration`
+(12h) rolls over into a second recording, ingested as its own video rather
+than never finishing.
+
 ### Troubleshooting: RTMP publish fails / "authentication failed"
 
 1. Check you're using the query-string credential form above, not

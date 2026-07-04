@@ -50,3 +50,19 @@ authInternalUsers:
 
 paths:
   all_others:
+    # Record every live/ stream to disk so the server can ingest finished
+    # sessions into the VOD library (server/services/live_ingest.py). fMP4
+    # is used (not mpegts) so the finalized recording is already a plain
+    # .mp4 the existing ffprobe/thumbnail/HLS pipeline can consume directly,
+    # same as an uploaded file. recordSegmentDuration is generous (12h) so
+    # an ordinary session becomes exactly one video; a stream that runs
+    # longer just rolls over into a second segment, ingested as its own
+    # video rather than never finishing. recordDeleteAfter is a safety net,
+    # not the primary cleanup path - live_ingest.py moves finished
+    # recordings out of here within one poll interval under normal
+    # operation, so this only matters if ingestion is down for a while.
+    record: yes
+    recordPath: /srv/videos/live_recordings/%path/%Y-%m-%d_%H-%M-%S-%f
+    recordFormat: fmp4
+    recordSegmentDuration: 12h
+    recordDeleteAfter: 24h

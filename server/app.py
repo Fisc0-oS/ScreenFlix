@@ -10,11 +10,13 @@ from .config import settings
 from .models import init_db
 from .routes import live, stream, upload, videos
 from .services.cleanup import purge_stale_hls
+from .services.live_ingest import ingest_finished_live_recordings
 from .services.queue import transcode_queue
 
 WEB_DIR = Path(__file__).resolve().parent.parent / "web"
 
 RETENTION_INTERVAL_SECONDS = 24 * 3600
+LIVE_INGEST_INTERVAL_SECONDS = 30
 
 
 async def _retention_loop() -> None:
@@ -28,16 +30,29 @@ async def _retention_loop() -> None:
         await asyncio.sleep(RETENTION_INTERVAL_SECONDS)
 
 
+async def _live_ingest_loop() -> None:
+    while True:
+        try:
+            video_ids = await ingest_finished_live_recordings()
+            for video_id in video_ids:
+                await transcode_queue.enqueue(video_id)
+        except Exception as exc:  # noqa: BLE001 - keep the loop alive across errors
+            print(f"[live-ingest] error: {exc}")
+        await asyncio.sleep(LIVE_INGEST_INTERVAL_SECONDS)
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     settings.ensure_dirs()
     init_db()
     transcode_queue.start()
     retention_task = asyncio.create_task(_retention_loop())
+    live_ingest_task = asyncio.create_task(_live_ingest_loop())
     try:
         yield
     finally:
         retention_task.cancel()
+        live_ingest_task.cancel()
         await transcode_queue.stop()
 
 

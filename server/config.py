@@ -31,6 +31,14 @@ class Settings:
         return self.storage_root / "uploads_tmp"
 
     @property
+    def live_recordings_dir(self) -> Path:
+        """Where MediaMTX writes recordings of live/ paths (mediamtx.yml's
+        recordPath) - shared with the server via the same STORAGE_ROOT
+        volume. Finished recordings are moved out of here into
+        originals_dir by services/live_ingest.py."""
+        return self.storage_root / "live_recordings"
+
+    @property
     def db_path(self) -> Path:
         return self.storage_root / "db" / "videos.db"
 
@@ -40,6 +48,7 @@ class Settings:
             self.hls_dir,
             self.thumbnails_dir,
             self.uploads_tmp_dir,
+            self.live_recordings_dir,
             self.db_path.parent,
         ):
             directory.mkdir(parents=True, exist_ok=True)

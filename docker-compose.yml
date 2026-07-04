@@ -28,6 +28,10 @@ services:
       MTX_AUTHINTERNALUSERS_1_PASS: ${RTMP_PUBLISH_PASS}
     volumes:
       - ./mediamtx.yml:/mediamtx.yml:ro
+      # Shared with "server" so live_ingest.py can pick up finished
+      # recordings (mediamtx.yml's recordPath writes under here) and move
+      # them into originals/ - same volume, same /srv/videos mount point.
+      - videos_data:/srv/videos
     ports:
       - "1935:1935"   # RTMP publish (LAN)
       - "8888:8888"   # HLS output (LAN)
