@@ -2,6 +2,20 @@
 .venv/
 __pycache__/
 *.pyc
+.ruff_cache/
+
+# Local dev storage (scripts/dev.sh defaults STORAGE_ROOT here) and any
+# recordings/HLS/thumbnails that would otherwise land inside the repo -
+# in a real deployment STORAGE_ROOT points outside the repo entirely
+# (e.g. a dedicated disk bind-mounted in docker-compose.yml).
 data/
+storage/
+recordings/
 *.db
+
+# Node (not used to build the project, but scripts/build-css.sh's
+# standalone Tailwind CLI is sometimes invoked via `npx` locally)
+node_modules/
+npm-debug.log*
+
 .DS_Store
