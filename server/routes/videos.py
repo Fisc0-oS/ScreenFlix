@@ -9,9 +9,9 @@ from pydantic import BaseModel
 from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
-from ..auth import require_api_key
+from ..auth import get_current_user, get_visible_video, require_admin
 from ..config import settings
-from ..models import Video, get_db
+from ..models import User, Video, get_db
 from ..services.queue import transcode_queue
 
 router = APIRouter(prefix="/api/videos", tags=["videos"])
@@ -84,6 +84,7 @@ def _serialize(v: Video) -> dict:
         "bitrate": v.bitrate,
         "hls_ready": v.hls_ready,
         "status": v.status,
+        "visibility": v.visibility,
         "view_count": v.view_count,
         "last_viewed_at": v.last_viewed_at.isoformat() if v.last_viewed_at else None,
         "created_at": v.created_at.isoformat() if v.created_at else None,
@@ -98,8 +99,11 @@ async def list_videos(
     search: str | None = None,
     tag: str | None = None,
     db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
 ):
     q = db.query(Video).filter(Video.status == "ready")
+    if user.role != "admin":
+        q = q.filter(Video.visibility == "public")
     if search:
         like = f"%{search}%"
         q = q.filter(or_(Video.title.ilike(like), Video.description.ilike(like), Video.tags.ilike(like)))
@@ -122,29 +126,23 @@ async def list_videos(
 
 
 @router.get("/{video_id}")
-async def get_video(video_id: str, db: Session = Depends(get_db)):
-    v = db.get(Video, video_id)
-    if not v:
-        raise HTTPException(404, "Video not found")
+async def get_video(video_id: str, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    v = get_visible_video(db, video_id, user)
     return _serialize(v)
 
 
 @router.get("/{video_id}/status")
-async def get_video_status(video_id: str, db: Session = Depends(get_db)):
-    v = db.get(Video, video_id)
-    if not v:
-        raise HTTPException(404, "Video not found")
+async def get_video_status(video_id: str, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    v = get_visible_video(db, video_id, user)
     return {"id": v.id, "status": v.status, "hls_ready": v.hls_ready}
 
 
 @router.post("/{video_id}/view")
-async def register_view(video_id: str, db: Session = Depends(get_db)):
+async def register_view(video_id: str, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     """Called once by the player when playback actually starts - not by the
     HLS/direct media routes themselves, which get hit repeatedly per segment
     and per seek/range request and would wildly overcount otherwise."""
-    v = db.get(Video, video_id)
-    if not v:
-        raise HTTPException(404, "Video not found")
+    v = get_visible_video(db, video_id, user)
     v.view_count = (v.view_count or 0) + 1
     v.last_viewed_at = datetime.utcnow()
     db.commit()
@@ -156,7 +154,7 @@ async def update_video(
     video_id: str,
     payload: VideoUpdatePayload,
     db: Session = Depends(get_db),
-    _: None = Depends(require_api_key),
+    _: User = Depends(require_admin),
 ):
     v = db.get(Video, video_id)
     if not v:
@@ -182,7 +180,7 @@ async def edit_video(
     video_id: str,
     payload: EditPayload,
     db: Session = Depends(get_db),
-    _: None = Depends(require_api_key),
+    _: User = Depends(require_admin),
 ):
     """Trims or cuts `video_id` into a brand-new Video row; the source is
     never modified. The actual ffmpeg work happens in the transcode queue
@@ -228,6 +226,7 @@ async def edit_video(
         file_path=str(dest),
         file_size=0,
         status="processing",
+        visibility="private",
     )
     db.add(new_video)
     db.commit()
@@ -245,7 +244,7 @@ async def edit_video(
 async def delete_video(
     video_id: str,
     db: Session = Depends(get_db),
-    _: None = Depends(require_api_key),
+    _: User = Depends(require_admin),
 ):
     v = db.get(Video, video_id)
     if not v:
@@ -261,3 +260,27 @@ async def delete_video(
     db.delete(v)
     db.commit()
     return {"deleted": video_id}
+
+
+@router.post("/{video_id}/publish")
+async def publish_video(video_id: str, db: Session = Depends(get_db), _: User = Depends(require_admin)):
+    v = db.get(Video, video_id)
+    if not v:
+        raise HTTPException(404, "Video not found")
+    if v.status != "ready":
+        raise HTTPException(409, "Only a fully processed video can be published")
+    v.visibility = "public"
+    db.commit()
+    db.refresh(v)
+    return _serialize(v)
+
+
+@router.post("/{video_id}/unpublish")
+async def unpublish_video(video_id: str, db: Session = Depends(get_db), _: User = Depends(require_admin)):
+    v = db.get(Video, video_id)
+    if not v:
+        raise HTTPException(404, "Video not found")
+    v.visibility = "private"
+    db.commit()
+    db.refresh(v)
+    return _serialize(v)

@@ -5,7 +5,6 @@ from pathlib import Path
 
 class Settings:
     def __init__(self) -> None:
-        self.api_key = os.environ.get("API_KEY", "")
         self.storage_root = Path(os.environ.get("STORAGE_ROOT", "/srv/videos"))
         self.mediamtx_api_url = os.environ.get("MEDIAMTX_API_URL", "http://mediamtx:9997")
         self.public_hls_port = int(os.environ.get("PUBLIC_HLS_PORT", "8888"))

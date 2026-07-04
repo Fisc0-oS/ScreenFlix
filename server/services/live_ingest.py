@@ -107,6 +107,7 @@ def ingest_one(recording_file: Path, stream_path: str) -> str | None:
             file_path=str(dest),
             file_size=dest.stat().st_size,
             status="processing",
+            visibility="private",
         )
         db.add(video)
         db.commit()

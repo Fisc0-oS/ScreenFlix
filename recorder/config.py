@@ -7,7 +7,8 @@ CONFIG_PATH = CONFIG_DIR / "config.json"
 
 DEFAULTS = {
     "server_url": "http://localhost:8000",
-    "api_key": "",
+    "admin_username": "",
+    "admin_password": "",
     "resolution_preset": "Source",  # Source | 4K | 2K | 1080p
     "fps": 30,
     "encoder": "",  # empty = auto-detect on next probe

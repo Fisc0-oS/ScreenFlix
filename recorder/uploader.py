@@ -52,15 +52,33 @@ def _raise_for_error(resp: requests.Response) -> None:
 
 
 class Uploader:
-    def __init__(self, server_url: str, api_key: str):
-        self.server_url = server_url.rstrip("/")
-        self.api_key = api_key
+    """Uploads are admin-only server-side, so this logs in as the admin
+    (server_url/admin_username/admin_password from config.json) and reuses
+    the resulting session cookie for every request - the same auth flow the
+    web UI uses, not a separate service-credential backdoor."""
 
-    def _headers(self) -> dict:
-        return {"X-API-Key": self.api_key} if self.api_key else {}
+    def __init__(self, server_url: str, admin_username: str, admin_password: str):
+        self.server_url = server_url.rstrip("/")
+        self.admin_username = admin_username
+        self.admin_password = admin_password
+        self.session = requests.Session()
+        self._logged_in = False
+
+    def _ensure_login(self) -> None:
+        if self._logged_in:
+            return
+        if not self.admin_username or not self.admin_password:
+            raise UploadError("Admin username/password not configured (see config.json)")
+        resp = self.session.post(
+            f"{self.server_url}/api/auth/login",
+            json={"username": self.admin_username, "password": self.admin_password},
+            timeout=10,
+        )
+        _raise_for_error(resp)
+        self._logged_in = True
 
     def _received_chunks(self, upload_id: str) -> set[int]:
-        resp = requests.get(f"{self.server_url}/api/upload/{upload_id}/status", timeout=10)
+        resp = self.session.get(f"{self.server_url}/api/upload/{upload_id}/status", timeout=10)
         if resp.status_code == 404:
             return set()
         _raise_for_error(resp)
@@ -78,6 +96,8 @@ class Uploader:
         """Uploads file_path via the chunked endpoints, resuming a prior
         attempt for the same path if one is recorded in uploads.json.
         Returns the resulting video id."""
+        self._ensure_login()
+
         path = Path(file_path)
         total_size = path.stat().st_size
         total_chunks = max(1, (total_size + CHUNK_SIZE - 1) // CHUNK_SIZE)
@@ -94,9 +114,8 @@ class Uploader:
                 upload_id = None  # server forgot this upload_id; start fresh
 
         if not upload_id:
-            resp = requests.post(
+            resp = self.session.post(
                 f"{self.server_url}/api/upload/init",
-                headers=self._headers(),
                 json={
                     "filename": path.name,
                     "total_chunks": total_chunks,
@@ -125,9 +144,8 @@ class Uploader:
                 if chunk_index in received:
                     continue
 
-                chunk_resp = requests.post(
+                chunk_resp = self.session.post(
                     f"{self.server_url}/api/upload/chunk",
-                    headers=self._headers(),
                     data={"upload_id": upload_id, "chunk_index": chunk_index},
                     files={"file": (f"chunk_{chunk_index}", data)},
                     timeout=60,
@@ -140,9 +158,8 @@ class Uploader:
                     progress_cb(chunk_index + 1, total_chunks, mb_per_sec)
 
         checksum = md5.hexdigest()
-        resp = requests.post(
+        resp = self.session.post(
             f"{self.server_url}/api/upload/finalize",
-            headers=self._headers(),
             json={"upload_id": upload_id, "checksum": checksum},
             timeout=30,
         )
@@ -152,9 +169,10 @@ class Uploader:
         return video_id
 
     def wait_until_processed(self, video_id: str, poll_interval: float = 2.0, timeout: float = 600.0) -> str:
+        self._ensure_login()
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
-            resp = requests.get(f"{self.server_url}/api/videos/{video_id}/status", timeout=10)
+            resp = self.session.get(f"{self.server_url}/api/videos/{video_id}/status", timeout=10)
             _raise_for_error(resp)
             status = resp.json()["status"]
             if status in ("ready", "error"):

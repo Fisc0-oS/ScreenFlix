@@ -20,6 +20,9 @@ class Video(Base):
     title = Column(String, nullable=False)
     description = Column(String, default="")
     tags = Column(String, default="")
+    # "private" | "public" - everything (uploads, edits, auto-saved live
+    # recordings) is born private; an admin must explicitly publish it.
+    visibility = Column(String, nullable=False, default="private")
     original_filename = Column(String, nullable=False)
     file_path = Column(String, nullable=False)
     file_size = Column(BigInteger, default=0)
@@ -95,6 +98,17 @@ SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 def init_db() -> None:
     settings.db_path.parent.mkdir(parents=True, exist_ok=True)
     Base.metadata.create_all(bind=engine)
+    _add_missing_columns()
+
+
+def _add_missing_columns() -> None:
+    """create_all() only creates missing tables, not missing columns on
+    tables that already existed (e.g. `videos` from a pre-Milestone-F DB) -
+    so new columns need a one-line ad hoc migration here."""
+    with engine.begin() as conn:
+        existing = {row[1] for row in conn.exec_driver_sql("PRAGMA table_info(videos)").fetchall()}
+        if "visibility" not in existing:
+            conn.exec_driver_sql("ALTER TABLE videos ADD COLUMN visibility TEXT NOT NULL DEFAULT 'private'")
 
 
 def get_db():

@@ -2,12 +2,12 @@ import secrets
 from datetime import datetime, timedelta
 
 import bcrypt
-from fastapi import Depends, Header, HTTPException, Request, status
+from fastapi import Depends, HTTPException, Request, status
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from .config import settings
-from .models import User, UserSession, get_db
+from .models import User, UserSession, Video, get_db
 
 MIN_PASSWORD_LENGTH = 12
 MAX_PASSWORD_BYTES = 72  # bcrypt silently truncates beyond this
@@ -153,8 +153,13 @@ async def require_admin(user: User = Depends(get_current_user)) -> User:
     return user
 
 
-async def require_api_key(x_api_key: str | None = Header(default=None, alias="X-API-Key")) -> None:
-    """Legacy shared-secret gate, still used by the video/upload routes until
-    they're switched over to require_admin in the next sub-step."""
-    if not settings.api_key or x_api_key != settings.api_key:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or missing API key")
+def get_visible_video(db: Session, video_id: str, user: User) -> Video:
+    """Fetches a video by id, enforcing visibility: a viewer requesting a
+    private video (or a nonexistent one) gets the same 404 either way, so a
+    hand-crafted request can't use the status code to tell "doesn't exist"
+    apart from "exists but private" - existence of private content is itself
+    private information."""
+    v = db.get(Video, video_id)
+    if not v or (user.role != "admin" and v.visibility != "public"):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Video not found")
+    return v

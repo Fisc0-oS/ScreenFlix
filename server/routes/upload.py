@@ -7,9 +7,9 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from ..auth import require_api_key
+from ..auth import require_admin
 from ..config import settings
-from ..models import ChunkedUpload, Video, get_db
+from ..models import ChunkedUpload, User, Video, get_db
 from ..services.queue import transcode_queue
 
 router = APIRouter(prefix="/api/upload", tags=["upload"])
@@ -31,7 +31,7 @@ async def upload_simple(
     description: str = Form(""),
     tags: str = Form(""),
     db: Session = Depends(get_db),
-    _: None = Depends(require_api_key),
+    _: User = Depends(require_admin),
 ):
     video_id = str(uuid.uuid4())
     ext = _safe_ext(file.filename or "upload.mp4")
@@ -59,6 +59,7 @@ async def upload_simple(
         file_size=size,
         checksum=md5.hexdigest(),
         status="processing",
+        visibility="private",
     )
     db.add(video)
     db.commit()
@@ -82,7 +83,7 @@ class InitPayload(BaseModel):
 async def init_upload(
     payload: InitPayload,
     db: Session = Depends(get_db),
-    _: None = Depends(require_api_key),
+    _: User = Depends(require_admin),
 ):
     upload_id = str(uuid.uuid4())
     temp_dir = settings.uploads_tmp_dir / upload_id
@@ -111,7 +112,7 @@ async def upload_chunk(
     chunk_index: int = Form(...),
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
-    _: None = Depends(require_api_key),
+    _: User = Depends(require_admin),
 ):
     cu = db.get(ChunkedUpload, upload_id)
     if not cu:
@@ -149,7 +150,7 @@ def _received_indices(temp_dir: Path) -> list[int]:
 
 
 @router.get("/{upload_id}/status")
-async def upload_status(upload_id: str, db: Session = Depends(get_db)):
+async def upload_status(upload_id: str, db: Session = Depends(get_db), _: User = Depends(require_admin)):
     cu = db.get(ChunkedUpload, upload_id)
     if not cu:
         raise HTTPException(404, "Unknown upload_id")
@@ -170,7 +171,7 @@ class FinalizePayload(BaseModel):
 async def finalize_upload(
     payload: FinalizePayload,
     db: Session = Depends(get_db),
-    _: None = Depends(require_api_key),
+    _: User = Depends(require_admin),
 ):
     cu = db.get(ChunkedUpload, payload.upload_id)
     if not cu:
@@ -225,6 +226,7 @@ async def finalize_upload(
         file_size=size,
         checksum=digest,
         status="processing",
+        visibility="private",
     )
     db.add(video)
     cu.status = "done"

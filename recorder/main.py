@@ -354,7 +354,7 @@ class UploadTab(QWidget):
         description = self.description_input.toPlainText().strip()
         tags = self.tags_input.text().strip()
 
-        uploader = Uploader(config.get("server_url"), config.get("api_key"))
+        uploader = Uploader(config.get("server_url"), config.get("admin_username"), config.get("admin_password"))
         self._worker = UploadWorker(uploader, file_path, title, description, tags)
         self._worker.progress.connect(self._on_progress)
         self._worker.finished_upload.connect(lambda vid: self._on_finished(vid, file_path))

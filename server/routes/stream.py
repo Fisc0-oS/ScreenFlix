@@ -6,7 +6,8 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import FileResponse, Response, StreamingResponse
 from sqlalchemy.orm import Session
 
-from ..models import Video, get_db
+from ..auth import get_current_user, get_visible_video
+from ..models import User, get_db
 from ..services.queue import transcode_queue
 
 router = APIRouter(prefix="/api/stream", tags=["stream"])
@@ -20,16 +21,14 @@ RANGE_RE = re.compile(r"bytes=(\d*)-(\d*)")
 READ_CHUNK = 1024 * 1024
 
 
-def _get_video_or_404(db: Session, video_id: str) -> Video:
-    v = db.get(Video, video_id)
-    if not v:
-        raise HTTPException(404, "Video not found")
-    return v
-
-
 @router.get("/{video_id}/direct")
-async def stream_direct(video_id: str, request: Request, db: Session = Depends(get_db)):
-    v = _get_video_or_404(db, video_id)
+async def stream_direct(
+    video_id: str,
+    request: Request,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    v = get_visible_video(db, video_id, user)
     path = Path(v.file_path)
     if not path.exists():
         raise HTTPException(404, "File missing on disk")
@@ -83,8 +82,8 @@ async def stream_direct(video_id: str, request: Request, db: Session = Depends(g
 
 
 @router.get("/{video_id}/master.m3u8")
-async def master_playlist(video_id: str, db: Session = Depends(get_db)):
-    v = _get_video_or_404(db, video_id)
+async def master_playlist(video_id: str, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    v = get_visible_video(db, video_id, user)
 
     master_path = Path(v.hls_path) / "master.m3u8" if v.hls_path else None
     if not v.hls_ready or not master_path or not master_path.exists():
@@ -99,10 +98,15 @@ async def master_playlist(video_id: str, db: Session = Depends(get_db)):
 
 
 @router.get("/{video_id}/{quality}/playlist.m3u8")
-async def variant_playlist(video_id: str, quality: str, db: Session = Depends(get_db)):
+async def variant_playlist(
+    video_id: str,
+    quality: str,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
     if not QUALITY_RE.match(quality):
         raise HTTPException(400, "Invalid quality")
-    v = _get_video_or_404(db, video_id)
+    v = get_visible_video(db, video_id, user)
     if not v.hls_ready or not v.hls_path:
         raise HTTPException(404, "HLS not available")
 
@@ -113,12 +117,18 @@ async def variant_playlist(video_id: str, quality: str, db: Session = Depends(ge
 
 
 @router.get("/{video_id}/{quality}/{segment}")
-async def hls_segment(video_id: str, quality: str, segment: str, db: Session = Depends(get_db)):
+async def hls_segment(
+    video_id: str,
+    quality: str,
+    segment: str,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
     if not QUALITY_RE.match(quality):
         raise HTTPException(400, "Invalid quality")
     if not SEGMENT_RE.match(segment):
         raise HTTPException(400, "Invalid segment")
-    v = _get_video_or_404(db, video_id)
+    v = get_visible_video(db, video_id, user)
     if not v.hls_ready or not v.hls_path:
         raise HTTPException(404, "HLS not available")
 
@@ -130,8 +140,8 @@ async def hls_segment(video_id: str, quality: str, segment: str, db: Session = D
 
 
 @thumb_router.get("/{video_id}")
-async def get_thumbnail(video_id: str, db: Session = Depends(get_db)):
-    v = _get_video_or_404(db, video_id)
+async def get_thumbnail(video_id: str, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    v = get_visible_video(db, video_id, user)
     if not v.thumbnail_path:
         raise HTTPException(404, "Thumbnail not found")
     path = Path(v.thumbnail_path)

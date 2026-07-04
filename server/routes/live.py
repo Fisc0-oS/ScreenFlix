@@ -1,13 +1,15 @@
 import httpx
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Depends, Request
 
+from ..auth import get_current_user
 from ..config import settings
+from ..models import User
 
 router = APIRouter(prefix="/api/live", tags=["live"])
 
 
 @router.get("")
-async def list_live_streams(request: Request):
+async def list_live_streams(request: Request, user: User = Depends(get_current_user)):
     # Build the HLS URL from the host the client actually used to reach us
     # (the Host header), not a hardcoded/configured hostname - otherwise a
     # viewer on a different machine than PUBLIC_HOST gets a URL their

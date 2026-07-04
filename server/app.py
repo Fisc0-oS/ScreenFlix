@@ -9,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from .auth import seed_admin
 from .config import settings
 from .models import SessionLocal, init_db
-from .routes import auth, live, stream, upload, videos
+from .routes import auth, live, stream, upload, users, videos
 from .services.cleanup import purge_stale_hls
 from .services.live_ingest import ingest_finished_live_recordings
 from .services.queue import transcode_queue
@@ -65,6 +65,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="ScreenFlix", lifespan=lifespan)
 
 app.include_router(auth.router)
+app.include_router(users.router)
 app.include_router(upload.router)
 app.include_router(videos.router)
 app.include_router(stream.router)
