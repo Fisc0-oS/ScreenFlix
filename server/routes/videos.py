@@ -2,12 +2,19 @@ import shutil
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from ..auth import require_api_key
 from ..models import Video, get_db
 
 router = APIRouter(prefix="/api/videos", tags=["videos"])
+
+
+class VideoUpdatePayload(BaseModel):
+    title: str | None = None
+    description: str | None = None
+    tags: list[str] | None = None
 
 
 def _serialize(v: Video) -> dict:
@@ -76,6 +83,32 @@ async def get_video_status(video_id: str, db: Session = Depends(get_db)):
     if not v:
         raise HTTPException(404, "Video not found")
     return {"id": v.id, "status": v.status, "hls_ready": v.hls_ready}
+
+
+@router.patch("/{video_id}")
+async def update_video(
+    video_id: str,
+    payload: VideoUpdatePayload,
+    db: Session = Depends(get_db),
+    _: None = Depends(require_api_key),
+):
+    v = db.get(Video, video_id)
+    if not v:
+        raise HTTPException(404, "Video not found")
+
+    if payload.title is not None:
+        title = payload.title.strip()
+        if not title:
+            raise HTTPException(422, "Title cannot be empty")
+        v.title = title
+    if payload.description is not None:
+        v.description = payload.description
+    if payload.tags is not None:
+        v.tags = ",".join(t.strip() for t in payload.tags if t.strip())
+
+    db.commit()
+    db.refresh(v)
+    return _serialize(v)
 
 
 @router.delete("/{video_id}")

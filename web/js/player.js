@@ -1,4 +1,4 @@
-import { getVideo, getVideos, deleteVideo, directUrl, masterPlaylistUrl, thumbnailUrl } from "./api.js";
+import { getVideo, getVideos, deleteVideo, updateVideo, directUrl, masterPlaylistUrl, thumbnailUrl } from "./api.js";
 import {
   renderNav,
   escapeHtml,
@@ -365,6 +365,85 @@ async function loadMoreRecordings(excludeId) {
   }
 }
 
+let editTags = [];
+
+function renderEditTagChips() {
+  const chipsEl = document.getElementById("edit-tag-chips");
+  chipsEl.innerHTML = editTags
+    .map(
+      (t, i) => `<span class="chip active flex items-center gap-1">${escapeHtml(t)}
+        <button type="button" data-idx="${i}" class="edit-tag-remove-btn leading-none">&times;</button>
+      </span>`
+    )
+    .join("");
+  chipsEl.querySelectorAll(".edit-tag-remove-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      editTags.splice(Number(btn.dataset.idx), 1);
+      renderEditTagChips();
+    });
+  });
+}
+
+function openEditModal() {
+  if (!videoData) return;
+  document.getElementById("edit-title-input").value = videoData.title || "";
+  document.getElementById("edit-description-input").value = videoData.description || "";
+  editTags = [...(videoData.tags || [])];
+  renderEditTagChips();
+  document.getElementById("edit-modal-backdrop").classList.remove("hidden");
+  document.getElementById("edit-modal").classList.remove("hidden");
+  document.getElementById("edit-modal").classList.add("flex");
+}
+
+function closeEditModal() {
+  document.getElementById("edit-modal-backdrop").classList.add("hidden");
+  document.getElementById("edit-modal").classList.add("hidden");
+  document.getElementById("edit-modal").classList.remove("flex");
+}
+
+function setupEditModal() {
+  const tagInput = document.getElementById("edit-tag-input");
+
+  document.getElementById("edit-btn").addEventListener("click", openEditModal);
+  document.getElementById("edit-modal-close").addEventListener("click", closeEditModal);
+  document.getElementById("edit-modal-backdrop").addEventListener("click", closeEditModal);
+  document.getElementById("edit-cancel-btn").addEventListener("click", closeEditModal);
+
+  tagInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === ",") {
+      e.preventDefault();
+      const value = tagInput.value.trim().replace(/,$/, "");
+      if (value && !editTags.includes(value)) {
+        editTags.push(value);
+        renderEditTagChips();
+      }
+      tagInput.value = "";
+    } else if (e.key === "Backspace" && !tagInput.value && editTags.length > 0) {
+      editTags.pop();
+      renderEditTagChips();
+    }
+  });
+
+  document.getElementById("edit-save-btn").addEventListener("click", async () => {
+    const key = ensureApiKey();
+    if (!key) return;
+    const title = document.getElementById("edit-title-input").value.trim();
+    if (!title) {
+      showToast("Title can't be empty", { variant: "error" });
+      return;
+    }
+    const description = document.getElementById("edit-description-input").value;
+    try {
+      videoData = await updateVideo(videoId, { title, description, tags: editTags }, key);
+      renderMeta(videoData);
+      closeEditModal();
+      showToast("Details updated");
+    } catch (err) {
+      showToast(`Update failed: ${err.message}`, { variant: "error" });
+    }
+  });
+}
+
 document.getElementById("share-btn").addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText(window.location.href);
@@ -389,4 +468,5 @@ document.getElementById("delete-btn").addEventListener("click", async () => {
 
 setupControls();
 setupKeyboardShortcuts();
+setupEditModal();
 loadVideo();

@@ -61,7 +61,12 @@
         </div>
 
         <div class="mt-stack-md">
-          <h1 id="video-title" class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg font-semibold"></h1>
+          <div class="flex items-start justify-between gap-3">
+            <h1 id="video-title" class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg font-semibold"></h1>
+            <button id="edit-btn" type="button" class="btn-secondary px-3 py-2 flex items-center gap-1 shrink-0" title="Edit details">
+              <span class="material-symbols-outlined text-[20px]">edit</span>
+            </button>
+          </div>
           <div id="video-meta" class="flex flex-wrap items-center gap-2 text-on-surface-variant/60 font-body-md text-body-md mt-2"></div>
           <div id="video-tags" class="flex flex-wrap gap-2 mt-stack-sm"></div>
 
@@ -70,7 +75,7 @@
             <button id="desc-toggle" type="button" class="hidden md:hidden text-coral font-body-md text-body-md mt-2">Show more</button>
           </div>
 
-          <div class="flex gap-3 mt-stack-md">
+          <div class="flex flex-wrap gap-3 mt-stack-md">
             <a id="download-btn" class="btn-secondary flex-1 text-center py-3 flex items-center justify-center gap-2" download>
               <span class="material-symbols-outlined text-[20px]">download</span> Download
             </a>
@@ -102,6 +107,40 @@
       </button>
     </div>
     <div id="quality-sheet-options" class="flex flex-col gap-2"></div>
+  </div>
+
+  <!-- Edit details modal -->
+  <div id="edit-modal-backdrop" class="fixed inset-0 bg-black/60 z-[70] hidden"></div>
+  <div id="edit-modal" class="hidden fixed inset-0 z-[80] items-center justify-center p-4">
+    <div class="glass-panel rounded-xl p-stack-md w-full max-w-[500px] max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-stack-md">
+        <h3 class="font-headline-md text-headline-md">Edit details</h3>
+        <button id="edit-modal-close" type="button">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <div class="flex flex-col gap-stack-sm">
+        <div>
+          <label class="font-label-sm text-label-sm uppercase text-on-surface-variant">Title</label>
+          <input id="edit-title-input" type="text" class="glass-input w-full px-3 py-2 mt-1" />
+        </div>
+        <div>
+          <label class="font-label-sm text-label-sm uppercase text-on-surface-variant">Description</label>
+          <textarea id="edit-description-input" rows="3" class="glass-input w-full px-3 py-2 mt-1"></textarea>
+        </div>
+        <div>
+          <label class="font-label-sm text-label-sm uppercase text-on-surface-variant">Tags</label>
+          <div class="glass-input flex flex-wrap items-center gap-2 px-3 py-2 mt-1">
+            <div id="edit-tag-chips" class="flex flex-wrap gap-2"></div>
+            <input id="edit-tag-input" type="text" class="bg-transparent outline-none flex-1 min-w-[80px] text-on-surface" placeholder="Add a tag, press Enter..." />
+          </div>
+        </div>
+      </div>
+      <div class="flex gap-3 mt-stack-md">
+        <button id="edit-cancel-btn" type="button" class="btn-secondary flex-1 py-3">Cancel</button>
+        <button id="edit-save-btn" type="button" class="btn-primary flex-1 py-3">Save changes</button>
+      </div>
+    </div>
   </div>
 
   <script src="/static/vendor/hls.min.js"></script>
