@@ -33,12 +33,12 @@
                 <button id="play-btn" type="button" class="flex items-center justify-center">
                   <span id="play-icon" class="material-symbols-outlined">play_arrow</span>
                 </button>
-                <div class="flex items-center gap-1 group/vol">
-                  <button id="mute-btn" type="button" class="flex items-center justify-center">
+                <div class="flex items-center gap-2">
+                  <button id="mute-btn" type="button" class="flex items-center justify-center shrink-0">
                     <span id="volume-icon" class="material-symbols-outlined">volume_up</span>
                   </button>
                   <input id="volume-slider" type="range" min="0" max="1" step="0.05" value="1"
-                    class="w-0 group-hover/vol:w-16 transition-all duration-200 accent-coral" />
+                    class="w-10 md:w-16 shrink-0 accent-coral" />
                 </div>
                 <span class="font-body-md text-body-md text-white/90 whitespace-nowrap">
                   <span id="current-time">0:00</span> / <span id="duration-time">0:00</span>
