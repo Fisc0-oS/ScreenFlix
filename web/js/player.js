@@ -5,7 +5,10 @@ import {
   deleteVideo,
   updateVideo,
   editVideo,
+  publishVideo,
+  unpublishVideo,
   registerView,
+  requireUser,
   directUrl,
   masterPlaylistUrl,
   thumbnailUrl,
@@ -17,7 +20,7 @@ import {
   formatViews,
   formatRelativeDate,
   qualityBadge,
-  ensureApiKey,
+  toggleFullscreen,
   showToast,
 } from "./ui.js";
 
@@ -28,8 +31,7 @@ let hls = null;
 let videoData = null;
 let viewCounted = false;
 let usingDirect = false;
-
-renderNav({ active: null });
+let currentUser = null;
 
 async function loadVideo() {
   try {
@@ -41,6 +43,7 @@ async function loadVideo() {
     return;
   }
   renderMeta(videoData);
+  setupAdminControls();
   setupPlayback(videoData);
   loadMoreRecordings(videoData.id);
 }
@@ -74,6 +77,26 @@ function renderMeta(v) {
   const downloadBtn = document.getElementById("download-btn");
   downloadBtn.href = directUrl(v.id);
   downloadBtn.setAttribute("download", `${v.title}.mp4`);
+}
+
+/** Edit/trim/delete/publish are all admin-only server-side already - this
+ * just keeps a viewer (who could never reach a private video's player page
+ * in the first place, and would 403 on every one of these regardless) from
+ * seeing controls that would never work for them. */
+function setupAdminControls() {
+  const isAdmin = currentUser?.role === "admin";
+  ["edit-video-btn", "edit-btn", "delete-btn", "publish-toggle-btn"].forEach((id) => {
+    document.getElementById(id).classList.toggle("hidden", !isAdmin);
+  });
+  if (isAdmin) updatePublishButton();
+}
+
+function updatePublishButton() {
+  const isPrivate = videoData.visibility === "private";
+  document.getElementById("private-badge").classList.toggle("hidden", !isPrivate);
+  document.getElementById("publish-toggle-btn").innerHTML = isPrivate
+    ? '<span class="material-symbols-outlined text-[20px]">public</span> Publish'
+    : '<span class="material-symbols-outlined text-[20px]">lock</span> Unpublish';
 }
 
 function setupDescriptionToggle() {
@@ -311,9 +334,7 @@ function setupControls() {
   });
 
   fullscreenBtn.addEventListener("click", () => {
-    const container = document.getElementById("player-container");
-    if (document.fullscreenElement) document.exitFullscreen();
-    else container.requestFullscreen();
+    toggleFullscreen(document.getElementById("player-container"), videoEl);
   });
 }
 
@@ -442,8 +463,6 @@ function setupEditModal() {
   });
 
   document.getElementById("edit-save-btn").addEventListener("click", async () => {
-    const key = ensureApiKey();
-    if (!key) return;
     const title = document.getElementById("edit-title-input").value.trim();
     if (!title) {
       showToast("Title can't be empty", { variant: "error" });
@@ -451,7 +470,7 @@ function setupEditModal() {
     }
     const description = document.getElementById("edit-description-input").value;
     try {
-      videoData = await updateVideo(videoId, { title, description, tags: editTags }, key);
+      videoData = await updateVideo(videoId, { title, description, tags: editTags });
       renderMeta(videoData);
       closeEditModal();
       showToast("Details updated");
@@ -649,8 +668,6 @@ async function pollEditStatus(newId) {
 
 async function saveEdit() {
   if (editSaving) return;
-  const key = ensureApiKey();
-  if (!key) return;
 
   const title = document.getElementById("edit-title-output-input").value.trim();
   let payload;
@@ -670,7 +687,7 @@ async function saveEdit() {
 
   setEditSaving(true);
   try {
-    const res = await editVideo(videoId, payload, key);
+    const res = await editVideo(videoId, payload);
     await pollEditStatus(res.id);
   } catch (err) {
     showToast(`Edit failed: ${err.message}`, { variant: "error" });
@@ -735,11 +752,9 @@ document.getElementById("share-btn").addEventListener("click", async () => {
 });
 
 document.getElementById("delete-btn").addEventListener("click", async () => {
-  const key = ensureApiKey();
-  if (!key) return;
   if (!window.confirm("Delete this recording? This cannot be undone.")) return;
   try {
-    await deleteVideo(videoId, key);
+    await deleteVideo(videoId);
     showToast("Recording deleted");
     window.location.href = "/";
   } catch (err) {
@@ -747,8 +762,26 @@ document.getElementById("delete-btn").addEventListener("click", async () => {
   }
 });
 
-setupControls();
-setupKeyboardShortcuts();
-setupEditModal();
-setupEditPanel();
-loadVideo();
+document.getElementById("publish-toggle-btn").addEventListener("click", async () => {
+  try {
+    videoData = videoData.visibility === "private" ? await publishVideo(videoId) : await unpublishVideo(videoId);
+    updatePublishButton();
+    showToast(videoData.visibility === "public" ? "Video published" : "Video unpublished");
+  } catch (err) {
+    showToast(`Failed: ${err.message}`, { variant: "error" });
+  }
+});
+
+async function init() {
+  currentUser = await requireUser();
+  if (!currentUser) return;
+
+  renderNav({ active: null, user: currentUser });
+  setupControls();
+  setupKeyboardShortcuts();
+  setupEditModal();
+  setupEditPanel();
+  loadVideo();
+}
+
+init();

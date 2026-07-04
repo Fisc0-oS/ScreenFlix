@@ -1,5 +1,5 @@
-import { getLive } from "./api.js";
-import { renderNav, formatViews } from "./ui.js";
+import { getLive, requireUser } from "./api.js";
+import { renderNav, formatViews, toggleFullscreen } from "./ui.js";
 
 const STREAM_KEY = decodeURIComponent(window.location.pathname.split("/").filter(Boolean)[1] || "");
 const POLL_MS = 5_000;
@@ -10,8 +10,6 @@ let hls = null;
 let startTime = null;
 let uptimeTimer = null;
 let reconnectTimer = null;
-
-renderNav({ active: "live" });
 
 function showLive(stream) {
   document.getElementById("live-view").classList.remove("hidden");
@@ -143,12 +141,18 @@ function setupControls() {
   updateVolumeIcon();
 
   fullscreenBtn.addEventListener("click", () => {
-    const container = document.getElementById("player-container");
-    if (document.fullscreenElement) document.exitFullscreen();
-    else container.requestFullscreen();
+    toggleFullscreen(document.getElementById("player-container"), videoEl);
   });
 }
 
-setupControls();
-poll();
-setInterval(poll, POLL_MS);
+async function init() {
+  const user = await requireUser();
+  if (!user) return;
+
+  renderNav({ active: "live", user });
+  setupControls();
+  poll();
+  setInterval(poll, POLL_MS);
+}
+
+init();

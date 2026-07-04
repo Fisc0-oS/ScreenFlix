@@ -1,4 +1,4 @@
-import { getVideos, getLive, thumbnailUrl } from "./api.js";
+import { getVideos, getLive, requireUser, thumbnailUrl } from "./api.js";
 import {
   renderNav,
   escapeHtml,
@@ -15,6 +15,14 @@ const LIVE_POLL_MS = 10_000;
 
 const state = { search: "", tag: "All" };
 
+/** Only ever true in an admin's own response - the server never sends a
+ * private video to a viewer at all, so no role check is needed here. */
+function privateBadgeHtml(video) {
+  return video.visibility === "private"
+    ? `<span class="glass-panel px-2 py-0.5 rounded font-label-sm text-label-sm text-error border-error/40">Private</span>`
+    : "";
+}
+
 function heroCardHtml(video) {
   const badge = qualityBadge(video.height);
   return `
@@ -27,6 +35,7 @@ function heroCardHtml(video) {
       <div class="absolute inset-0 flex flex-col justify-end p-stack-md md:p-stack-lg bg-gradient-to-t from-background/95 via-background/20 to-transparent">
         <div class="flex items-center gap-2 mb-2">
           ${badge ? `<span class="glass-panel px-2 py-0.5 rounded font-label-sm text-label-sm text-white">${badge}</span>` : ""}
+          ${privateBadgeHtml(video)}
           <span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Featured</span>
         </div>
         <h2 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-white drop-shadow-md">${escapeHtml(video.title)}</h2>
@@ -43,6 +52,7 @@ function videoCardHtml(video) {
         <div class="absolute inset-0 bg-cover bg-center opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-all duration-300"
           style="background-image:url('${thumbnailUrl(video.id)}')"></div>
         ${badge ? `<div class="quality-badge">${badge}</div>` : ""}
+        ${video.visibility === "private" ? `<div class="absolute top-2 right-2 glass-panel px-2 py-0.5 rounded font-label-sm text-label-sm text-error border-error/40">Private</div>` : ""}
         <div class="duration-badge">${formatDuration(video.duration)}</div>
       </div>
       <h3 class="font-body-md text-body-md font-medium truncate">${escapeHtml(video.title)}</h3>
@@ -146,9 +156,16 @@ function handleSearch(value) {
   refreshGrid();
 }
 
-renderNav({ active: "library", showSearch: true, onSearch: handleSearch });
-renderFilterChips();
-refreshHero();
-refreshGrid();
-refreshLiveNow();
-setInterval(refreshLiveNow, LIVE_POLL_MS);
+async function init() {
+  const user = await requireUser();
+  if (!user) return;
+
+  renderNav({ active: "library", showSearch: true, onSearch: handleSearch, user });
+  renderFilterChips();
+  refreshHero();
+  refreshGrid();
+  refreshLiveNow();
+  setInterval(refreshLiveNow, LIVE_POLL_MS);
+}
+
+init();

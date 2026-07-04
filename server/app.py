@@ -85,6 +85,16 @@ async def index():
     return FileResponse(WEB_DIR / "index.html")
 
 
+@app.get("/login")
+async def login_page():
+    return FileResponse(WEB_DIR / "login.html")
+
+
+@app.get("/users")
+async def users_page():
+    return FileResponse(WEB_DIR / "users.html")
+
+
 @app.get("/upload")
 async def upload_page():
     return FileResponse(WEB_DIR / "upload.html")

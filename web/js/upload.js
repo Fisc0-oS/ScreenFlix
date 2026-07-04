@@ -1,9 +1,7 @@
-import { initUpload, uploadChunk, finalizeUpload, getVideoStatus } from "./api.js";
-import { renderNav, escapeHtml, ensureApiKey, showToast } from "./ui.js";
+import { initUpload, uploadChunk, finalizeUpload, getVideoStatus, requireUser } from "./api.js";
+import { renderNav, escapeHtml, showToast } from "./ui.js";
 
 const CHUNK_SIZE = 5 * 1024 * 1024; // 5MB, per spec
-
-renderNav({ active: "upload" });
 
 const dropZone = document.getElementById("drop-zone");
 const dropZoneText = dropZone.querySelector("p");
@@ -100,8 +98,6 @@ function formatSpeed(bytesPerSec) {
 
 async function startUpload() {
   if (!selectedFile || uploading) return;
-  const apiKey = ensureApiKey();
-  if (!apiKey) return;
 
   uploading = true;
   setSubmitEnabled(false);
@@ -113,17 +109,14 @@ async function startUpload() {
   const spark = new window.SparkMD5.ArrayBuffer();
 
   try {
-    const initResp = await initUpload(
-      {
-        filename: selectedFile.name,
-        total_chunks: totalChunks,
-        total_size: selectedFile.size,
-        title: titleInput.value || selectedFile.name,
-        description: descriptionInput.value || "",
-        tags: tags.join(","),
-      },
-      apiKey
-    );
+    const initResp = await initUpload({
+      filename: selectedFile.name,
+      total_chunks: totalChunks,
+      total_size: selectedFile.size,
+      title: titleInput.value || selectedFile.name,
+      description: descriptionInput.value || "",
+      tags: tags.join(","),
+    });
     const uploadId = initResp.upload_id;
 
     let uploadedBytes = 0;
@@ -134,7 +127,7 @@ async function startUpload() {
       const end = Math.min(start + CHUNK_SIZE, selectedFile.size);
       const buffer = await selectedFile.slice(start, end).arrayBuffer();
       spark.append(buffer);
-      await uploadChunk(uploadId, i, new Blob([buffer]), apiKey);
+      await uploadChunk(uploadId, i, new Blob([buffer]));
 
       uploadedBytes += buffer.byteLength;
       const elapsedSec = (performance.now() - startTime) / 1000;
@@ -149,7 +142,7 @@ async function startUpload() {
 
     const checksum = spark.end();
     progressStatus.textContent = "Finalizing...";
-    const finalizeResp = await finalizeUpload(uploadId, checksum, apiKey);
+    const finalizeResp = await finalizeUpload(uploadId, checksum);
     await pollProcessing(finalizeResp.id);
   } catch (err) {
     progressStatus.textContent = `Upload failed: ${err.message}`;
@@ -187,3 +180,15 @@ async function pollProcessing(videoId) {
 }
 
 submitBtns.forEach((btn) => btn.addEventListener("click", startUpload));
+
+async function init() {
+  const user = await requireUser();
+  if (!user) return;
+  if (user.role !== "admin") {
+    window.location.href = "/";
+    return;
+  }
+  renderNav({ active: "upload", user });
+}
+
+init();

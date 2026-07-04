@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ScreenFlix — Log in</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+  <link rel="stylesheet" href="/static/css/app.css" />
+</head>
+<body>
+  <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+    <div class="absolute -top-32 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-coral/10 blur-[120px] rounded-full"></div>
+  </div>
+
+  <main class="relative z-10 min-h-screen flex items-center justify-center px-margin-mobile">
+    <div class="glass-panel w-full max-w-[400px] rounded-xl p-stack-lg">
+      <div class="flex items-center gap-2 text-coral font-headline-md text-headline-md font-semibold justify-center mb-stack-md">
+        <span class="material-symbols-outlined">videocam</span> ScreenFlix
+      </div>
+
+      <form id="login-form" class="flex flex-col gap-stack-sm">
+        <div>
+          <label class="font-label-sm text-label-sm uppercase text-on-surface-variant">Username</label>
+          <input id="username-input" type="text" autocomplete="username" required
+            class="glass-input w-full px-3 py-2 mt-1" />
+        </div>
+        <div>
+          <label class="font-label-sm text-label-sm uppercase text-on-surface-variant">Password</label>
+          <input id="password-input" type="password" autocomplete="current-password" required
+            class="glass-input w-full px-3 py-2 mt-1" />
+        </div>
+        <p id="login-error" class="hidden font-body-md text-body-md text-error"></p>
+        <button id="login-submit" type="submit" class="btn-primary w-full py-3 mt-stack-sm">Log in</button>
+      </form>
+    </div>
+  </main>
+
+  <script type="module" src="/static/js/login.js"></script>
+</body>
+</html>
