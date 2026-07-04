@@ -1,6 +1,5 @@
 import mimetypes
 import re
-from datetime import datetime
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -21,12 +20,6 @@ RANGE_RE = re.compile(r"bytes=(\d*)-(\d*)")
 READ_CHUNK = 1024 * 1024
 
 
-def _touch_view(db: Session, v: Video) -> None:
-    v.view_count = (v.view_count or 0) + 1
-    v.last_viewed_at = datetime.utcnow()
-    db.commit()
-
-
 def _get_video_or_404(db: Session, video_id: str) -> Video:
     v = db.get(Video, video_id)
     if not v:
@@ -44,8 +37,6 @@ async def stream_direct(video_id: str, request: Request, db: Session = Depends(g
     file_size = path.stat().st_size
     content_type = mimetypes.guess_type(path.name)[0] or "video/mp4"
     range_header = request.headers.get("range")
-
-    _touch_view(db, v)
 
     if range_header:
         m = RANGE_RE.match(range_header)
@@ -104,7 +95,6 @@ async def master_playlist(video_id: str, db: Session = Depends(get_db)):
             await transcode_queue.enqueue(video_id, kind="hls_only")
         return Response(status_code=202, content="HLS not ready")
 
-    _touch_view(db, v)
     return FileResponse(master_path, media_type="application/vnd.apple.mpegurl")
 
 

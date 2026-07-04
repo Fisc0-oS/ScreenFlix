@@ -1,8 +1,10 @@
 import shutil
+from datetime import datetime
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from ..auth import require_api_key
@@ -50,7 +52,8 @@ async def list_videos(
 ):
     q = db.query(Video).filter(Video.status == "ready")
     if search:
-        q = q.filter(Video.title.ilike(f"%{search}%"))
+        like = f"%{search}%"
+        q = q.filter(or_(Video.title.ilike(like), Video.description.ilike(like), Video.tags.ilike(like)))
     if tag:
         q = q.filter(Video.tags.ilike(f"%{tag}%"))
 
@@ -83,6 +86,20 @@ async def get_video_status(video_id: str, db: Session = Depends(get_db)):
     if not v:
         raise HTTPException(404, "Video not found")
     return {"id": v.id, "status": v.status, "hls_ready": v.hls_ready}
+
+
+@router.post("/{video_id}/view")
+async def register_view(video_id: str, db: Session = Depends(get_db)):
+    """Called once by the player when playback actually starts - not by the
+    HLS/direct media routes themselves, which get hit repeatedly per segment
+    and per seek/range request and would wildly overcount otherwise."""
+    v = db.get(Video, video_id)
+    if not v:
+        raise HTTPException(404, "Video not found")
+    v.view_count = (v.view_count or 0) + 1
+    v.last_viewed_at = datetime.utcnow()
+    db.commit()
+    return {"view_count": v.view_count}
 
 
 @router.patch("/{video_id}")

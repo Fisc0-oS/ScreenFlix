@@ -1,4 +1,4 @@
-import { getVideo, getVideos, deleteVideo, updateVideo, directUrl, masterPlaylistUrl, thumbnailUrl } from "./api.js";
+import { getVideo, getVideos, deleteVideo, updateVideo, registerView, directUrl, masterPlaylistUrl, thumbnailUrl } from "./api.js";
 import {
   renderNav,
   escapeHtml,
@@ -15,6 +15,7 @@ const videoEl = document.getElementById("video-el");
 
 let hls = null;
 let videoData = null;
+let viewCounted = false;
 let usingDirect = false;
 
 renderNav({ active: null });
@@ -253,6 +254,11 @@ function setupControls() {
   });
   videoEl.addEventListener("pause", () => {
     playIcon.textContent = "play_arrow";
+  });
+  videoEl.addEventListener("playing", () => {
+    if (viewCounted) return;
+    viewCounted = true;
+    registerView(videoId).catch(() => {});
   });
 
   videoEl.addEventListener("timeupdate", () => {

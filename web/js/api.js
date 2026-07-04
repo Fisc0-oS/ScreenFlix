@@ -42,6 +42,11 @@ export async function getVideoStatus(id) {
   return request(`/api/videos/${encodeURIComponent(id)}/status`);
 }
 
+/** Call once when playback actually starts - not on every HLS/direct media request. */
+export async function registerView(id) {
+  return request(`/api/videos/${encodeURIComponent(id)}/view`, { method: "POST" });
+}
+
 export async function deleteVideo(id, apiKey) {
   return request(`/api/videos/${encodeURIComponent(id)}`, { method: "DELETE", apiKey });
 }
