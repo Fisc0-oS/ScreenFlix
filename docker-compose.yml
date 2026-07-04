@@ -11,7 +11,7 @@ services:
     ports:
       - "8000:8000"
     volumes:
-      - videos_data:/srv/videos
+      - /srv/videos:/srv/videos
     depends_on:
       - mediamtx
     restart: unless-stopped
@@ -30,8 +30,9 @@ services:
       - ./mediamtx.yml:/mediamtx.yml:ro
       # Shared with "server" so live_ingest.py can pick up finished
       # recordings (mediamtx.yml's recordPath writes under here) and move
-      # them into originals/ - same volume, same /srv/videos mount point.
-      - videos_data:/srv/videos
+      # them into originals/ - bind-mounted from the same host path as
+      # "server" (/srv/videos, a dedicated HDD - see fstab).
+      - /srv/videos:/srv/videos
     ports:
       - "1935:1935"   # RTMP publish (LAN)
       - "8888:8888"   # HLS output (LAN)
@@ -40,6 +41,3 @@ services:
       # Uncomment below if you need to hit it directly for debugging.
       # - "9997:9997"
     restart: unless-stopped
-
-volumes:
-  videos_data:
