@@ -40,6 +40,33 @@ class Video(Base):
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
 
+class User(Base):
+    __tablename__ = "users"
+
+    id = Column(String, primary_key=True, default=gen_uuid)
+    username = Column(String, unique=True, nullable=False)
+    password_hash = Column(String, nullable=False)
+    role = Column(String, nullable=False)  # "admin" | "viewer"
+    # Forces a password change (via /api/auth/change-password) before the
+    # account can perform any admin action - set for the env-seeded admin
+    # since its password lives in a shared .env file.
+    must_change_password = Column(Boolean, default=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class UserSession(Base):
+    """Not named `Session` - that name is already used everywhere in this
+    codebase for sqlalchemy.orm.Session (the `db: Session = Depends(get_db)`
+    convention), and reusing it here would collide."""
+
+    __tablename__ = "user_sessions"
+
+    token = Column(String, primary_key=True)
+    user_id = Column(String, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    expires_at = Column(DateTime, nullable=False)
+
+
 class ChunkedUpload(Base):
     __tablename__ = "chunked_uploads"
 

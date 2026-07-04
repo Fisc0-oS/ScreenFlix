@@ -6,9 +6,10 @@ from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
+from .auth import seed_admin
 from .config import settings
-from .models import init_db
-from .routes import live, stream, upload, videos
+from .models import SessionLocal, init_db
+from .routes import auth, live, stream, upload, videos
 from .services.cleanup import purge_stale_hls
 from .services.live_ingest import ingest_finished_live_recordings
 from .services.queue import transcode_queue
@@ -45,6 +46,11 @@ async def _live_ingest_loop() -> None:
 async def lifespan(app: FastAPI):
     settings.ensure_dirs()
     init_db()
+    db = SessionLocal()
+    try:
+        seed_admin(db)
+    finally:
+        db.close()
     transcode_queue.start()
     retention_task = asyncio.create_task(_retention_loop())
     live_ingest_task = asyncio.create_task(_live_ingest_loop())
@@ -58,6 +64,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="ScreenFlix", lifespan=lifespan)
 
+app.include_router(auth.router)
 app.include_router(upload.router)
 app.include_router(videos.router)
 app.include_router(stream.router)

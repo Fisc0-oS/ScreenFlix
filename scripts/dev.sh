@@ -11,6 +11,8 @@ export PUBLIC_HOST="${PUBLIC_HOST:-localhost}"
 export RTMP_PUBLISH_USER="${RTMP_PUBLISH_USER:-screenflix}"
 export RTMP_PUBLISH_PASS="${RTMP_PUBLISH_PASS:-dev-local-pass}"
 export HLS_RETENTION_DAYS="${HLS_RETENTION_DAYS:-30}"
+export ADMIN_USERNAME="${ADMIN_USERNAME:-admin}"
+export ADMIN_PASSWORD="${ADMIN_PASSWORD:-dev-local-admin-pw}"
 
 mkdir -p "$STORAGE_ROOT"
 

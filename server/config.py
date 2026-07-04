@@ -14,6 +14,20 @@ class Settings:
         self.rtmp_publish_pass = os.environ.get("RTMP_PUBLISH_PASS", "")
         self.hls_retention_days = int(os.environ.get("HLS_RETENTION_DAYS", "30"))
 
+        # First-run admin seed (see server/auth.py::seed_admin). Only used
+        # when no admin account exists yet in the DB - ignored afterwards, so
+        # leaving these in .env does not reset the password on every restart.
+        self.admin_username = os.environ.get("ADMIN_USERNAME", "")
+        self.admin_password = os.environ.get("ADMIN_PASSWORD", "")
+
+        self.session_cookie_name = "screenflix_session"
+        self.session_lifetime_days = int(os.environ.get("SESSION_LIFETIME_DAYS", "14"))
+        # Browsers drop `Secure` cookies over plain HTTP, and this app's
+        # documented default deployment is plain HTTP on a trusted LAN - so
+        # this defaults to False to keep login working out of the box.
+        # Set COOKIE_SECURE=true once you put TLS in front (reverse proxy).
+        self.cookie_secure = os.environ.get("COOKIE_SECURE", "false").strip().lower() in ("1", "true", "yes")
+
     @property
     def originals_dir(self) -> Path:
         return self.storage_root / "originals"
