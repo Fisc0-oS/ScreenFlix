@@ -1,4 +1,15 @@
-import { getVideo, getVideos, deleteVideo, updateVideo, registerView, directUrl, masterPlaylistUrl, thumbnailUrl } from "./api.js";
+import {
+  getVideo,
+  getVideos,
+  getVideoStatus,
+  deleteVideo,
+  updateVideo,
+  editVideo,
+  registerView,
+  directUrl,
+  masterPlaylistUrl,
+  thumbnailUrl,
+} from "./api.js";
 import {
   renderNav,
   escapeHtml,
@@ -450,6 +461,270 @@ function setupEditModal() {
   });
 }
 
+let editVideoMode = "trim";
+let trimStart = 0;
+let trimEnd = 0;
+let cutRanges = [];
+let pendingCutStart = null;
+let draggingHandle = null;
+let editSaving = false;
+
+function clampTime(t) {
+  const duration = videoData?.duration || 0;
+  return Math.min(Math.max(t, 0), duration);
+}
+
+function timeToPct(t) {
+  const duration = videoData?.duration || 1;
+  return (clampTime(t) / duration) * 100;
+}
+
+function renderEditTimeline() {
+  const keptEl = document.getElementById("edit-timeline-kept");
+  const cutsEl = document.getElementById("edit-timeline-cuts");
+  const startHandle = document.getElementById("trim-handle-start");
+  const endHandle = document.getElementById("trim-handle-end");
+  const pendingMarker = document.getElementById("edit-timeline-cut-marker");
+
+  if (editVideoMode === "trim") {
+    keptEl.style.display = "block";
+    keptEl.style.left = `${timeToPct(trimStart)}%`;
+    keptEl.style.width = `${Math.max(0, timeToPct(trimEnd) - timeToPct(trimStart))}%`;
+    startHandle.style.display = "block";
+    endHandle.style.display = "block";
+    startHandle.style.left = `${timeToPct(trimStart)}%`;
+    endHandle.style.left = `${timeToPct(trimEnd)}%`;
+    cutsEl.innerHTML = "";
+    pendingMarker.classList.add("hidden");
+  } else {
+    keptEl.style.display = "none";
+    startHandle.style.display = "none";
+    endHandle.style.display = "none";
+    cutsEl.innerHTML = cutRanges
+      .map(
+        ([s, e]) =>
+          `<div class="absolute top-0 h-full bg-error/70 rounded-full" style="left:${timeToPct(s)}%;width:${Math.max(0, timeToPct(e) - timeToPct(s))}%"></div>`
+      )
+      .join("");
+    if (pendingCutStart != null) {
+      pendingMarker.classList.remove("hidden");
+      pendingMarker.style.left = `${timeToPct(pendingCutStart)}%`;
+    } else {
+      pendingMarker.classList.add("hidden");
+    }
+  }
+
+  document.getElementById("trim-start-label").textContent = formatDuration(trimStart);
+  document.getElementById("trim-end-label").textContent = formatDuration(trimEnd);
+  renderCutRangesList();
+}
+
+function renderCutRangesList() {
+  const list = document.getElementById("cut-ranges-list");
+  if (cutRanges.length === 0) {
+    list.innerHTML = '<span class="font-body-md text-body-md text-on-surface-variant/60">No cut ranges yet.</span>';
+    return;
+  }
+  list.innerHTML = cutRanges
+    .map(
+      ([s, e], i) => `
+    <div class="flex items-center justify-between glass-panel rounded-md px-3 py-2">
+      <span class="font-body-md text-body-md">${formatDuration(s)} &ndash; ${formatDuration(e)}</span>
+      <button type="button" data-idx="${i}" class="cut-range-remove-btn text-error">
+        <span class="material-symbols-outlined text-[18px]">delete</span>
+      </button>
+    </div>`
+    )
+    .join("");
+  list.querySelectorAll(".cut-range-remove-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      cutRanges.splice(Number(btn.dataset.idx), 1);
+      renderEditTimeline();
+    });
+  });
+}
+
+function setEditMode(mode) {
+  editVideoMode = mode;
+  document.querySelectorAll(".edit-mode-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.editMode === mode);
+  });
+  document.getElementById("trim-controls").classList.toggle("hidden", mode !== "trim");
+  document.getElementById("cut-controls").classList.toggle("flex", mode === "cut");
+  document.getElementById("cut-controls").classList.toggle("hidden", mode !== "cut");
+  renderEditTimeline();
+}
+
+function openEditPanel() {
+  if (!videoData) return;
+  editVideoMode = "trim";
+  trimStart = 0;
+  trimEnd = videoData.duration || 0;
+  cutRanges = [];
+  pendingCutStart = null;
+  document.getElementById("edit-title-output-input").value = `${videoData.title} (edited)`;
+  document.getElementById("edit-progress").classList.add("hidden");
+  setEditSaving(false);
+  setEditMode("trim");
+  document.getElementById("edit-panel").classList.remove("hidden");
+  document.getElementById("edit-panel").classList.add("flex");
+}
+
+function closeEditPanel() {
+  document.getElementById("edit-panel").classList.add("hidden");
+  document.getElementById("edit-panel").classList.remove("flex");
+}
+
+function setupEditPanelDrag() {
+  const timelineEl = document.getElementById("edit-timeline");
+  const startHandle = document.getElementById("trim-handle-start");
+  const endHandle = document.getElementById("trim-handle-end");
+
+  function ratioFromEvent(e) {
+    const rect = timelineEl.getBoundingClientRect();
+    return Math.min(Math.max((e.clientX - rect.left) / rect.width, 0), 1);
+  }
+
+  function bindHandle(handle, which) {
+    handle.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      handle.setPointerCapture(e.pointerId);
+      draggingHandle = which;
+    });
+    handle.addEventListener("pointermove", (e) => {
+      if (draggingHandle !== which) return;
+      const t = ratioFromEvent(e) * (videoData?.duration || 0);
+      if (which === "start") {
+        trimStart = Math.max(0, Math.min(t, trimEnd - 0.1));
+      } else {
+        trimEnd = Math.min(videoData?.duration || 0, Math.max(t, trimStart + 0.1));
+      }
+      renderEditTimeline();
+    });
+    handle.addEventListener("pointerup", (e) => {
+      handle.releasePointerCapture(e.pointerId);
+      draggingHandle = null;
+    });
+  }
+
+  bindHandle(startHandle, "start");
+  bindHandle(endHandle, "end");
+
+  timelineEl.addEventListener("click", (e) => {
+    if (draggingHandle) return;
+    const ratio = ratioFromEvent(e);
+    videoEl.currentTime = ratio * (videoData?.duration || 0);
+  });
+}
+
+function setEditSaving(saving) {
+  editSaving = saving;
+  document.getElementById("edit-progress").classList.toggle("hidden", !saving);
+  document.getElementById("edit-panel-save").disabled = saving;
+  document.getElementById("edit-panel-save").classList.toggle("opacity-50", saving);
+}
+
+async function pollEditStatus(newId) {
+  for (let i = 0; i < 60; i++) {
+    let status;
+    try {
+      status = await getVideoStatus(newId);
+    } catch {
+      break;
+    }
+    if (status.status === "ready") {
+      showToast("New video is ready");
+      window.location.href = `/player/${newId}`;
+      return;
+    }
+    if (status.status === "error") {
+      showToast("Editing failed while processing", { variant: "error" });
+      return;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+  }
+  showToast("Still processing - check the library shortly");
+}
+
+async function saveEdit() {
+  if (editSaving) return;
+  const key = ensureApiKey();
+  if (!key) return;
+
+  const title = document.getElementById("edit-title-output-input").value.trim();
+  let payload;
+  if (editVideoMode === "trim") {
+    if (trimEnd - trimStart < 0.2) {
+      showToast("Trim range is too short", { variant: "error" });
+      return;
+    }
+    payload = { mode: "trim", start: trimStart, end: trimEnd, title: title || undefined };
+  } else {
+    if (cutRanges.length === 0) {
+      showToast("Add at least one cut range first", { variant: "error" });
+      return;
+    }
+    payload = { mode: "cut", ranges: cutRanges, title: title || undefined };
+  }
+
+  setEditSaving(true);
+  try {
+    const res = await editVideo(videoId, payload, key);
+    await pollEditStatus(res.id);
+  } catch (err) {
+    showToast(`Edit failed: ${err.message}`, { variant: "error" });
+  } finally {
+    setEditSaving(false);
+  }
+}
+
+function setupEditPanel() {
+  document.getElementById("edit-video-btn").addEventListener("click", openEditPanel);
+  document.getElementById("edit-panel-close").addEventListener("click", closeEditPanel);
+  document.getElementById("edit-panel-cancel").addEventListener("click", closeEditPanel);
+
+  document.querySelectorAll(".edit-mode-btn").forEach((btn) => {
+    btn.addEventListener("click", () => setEditMode(btn.dataset.editMode));
+  });
+
+  document.getElementById("trim-start-set").addEventListener("click", () => {
+    trimStart = Math.max(0, Math.min(videoEl.currentTime, trimEnd - 0.1));
+    renderEditTimeline();
+  });
+  document.getElementById("trim-end-set").addEventListener("click", () => {
+    trimEnd = Math.min(videoData?.duration || 0, Math.max(videoEl.currentTime, trimStart + 0.1));
+    renderEditTimeline();
+  });
+
+  document.getElementById("cut-mark-start").addEventListener("click", () => {
+    pendingCutStart = videoEl.currentTime;
+    document.getElementById("cut-pending-label").textContent =
+      `Start marked at ${formatDuration(pendingCutStart)} - now mark the end`;
+    renderEditTimeline();
+  });
+  document.getElementById("cut-mark-end").addEventListener("click", () => {
+    if (pendingCutStart == null) {
+      showToast("Mark a cut start first", { variant: "error" });
+      return;
+    }
+    const start = Math.min(pendingCutStart, videoEl.currentTime);
+    const end = Math.max(pendingCutStart, videoEl.currentTime);
+    if (end - start < 0.1) {
+      showToast("Cut range is too short", { variant: "error" });
+      return;
+    }
+    cutRanges.push([start, end]);
+    pendingCutStart = null;
+    document.getElementById("cut-pending-label").textContent = "";
+    renderEditTimeline();
+  });
+
+  document.getElementById("edit-panel-save").addEventListener("click", saveEdit);
+
+  setupEditPanelDrag();
+}
+
 document.getElementById("share-btn").addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText(window.location.href);
@@ -475,4 +750,5 @@ document.getElementById("delete-btn").addEventListener("click", async () => {
 setupControls();
 setupKeyboardShortcuts();
 setupEditModal();
+setupEditPanel();
 loadVideo();

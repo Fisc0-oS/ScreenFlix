@@ -1,6 +1,8 @@
 import shutil
+import uuid
 from datetime import datetime
 from pathlib import Path
+from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
@@ -8,15 +10,62 @@ from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from ..auth import require_api_key
+from ..config import settings
 from ..models import Video, get_db
+from ..services.queue import transcode_queue
 
 router = APIRouter(prefix="/api/videos", tags=["videos"])
+
+# Below this, a trim/cut result is treated as "no video left" rather than a
+# real (if tiny) clip.
+MIN_EDIT_RESULT_SECONDS = 0.2
 
 
 class VideoUpdatePayload(BaseModel):
     title: str | None = None
     description: str | None = None
     tags: list[str] | None = None
+
+
+class EditPayload(BaseModel):
+    mode: Literal["trim", "cut"]
+    start: float | None = None
+    end: float | None = None
+    ranges: list[tuple[float, float]] | None = None
+    title: str | None = None
+
+
+def _clamp_and_merge_ranges(raw_ranges: list[tuple[float, float]], duration: float) -> list[tuple[float, float]]:
+    cleaned = []
+    for a, b in raw_ranges:
+        start, end = min(a, b), max(a, b)
+        start = max(0.0, start)
+        end = min(duration, end)
+        if end - start > 1e-6:
+            cleaned.append((start, end))
+    cleaned.sort(key=lambda r: r[0])
+
+    merged: list[list[float]] = []
+    for start, end in cleaned:
+        if merged and start <= merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], end)
+        else:
+            merged.append([start, end])
+    return [(s, e) for s, e in merged]
+
+
+def _complement(ranges: list[tuple[float, float]], duration: float) -> list[tuple[float, float]]:
+    """The parts of [0, duration] NOT covered by `ranges` (which must already
+    be sorted and non-overlapping)."""
+    keep = []
+    cursor = 0.0
+    for start, end in ranges:
+        if start > cursor:
+            keep.append((cursor, start))
+        cursor = max(cursor, end)
+    if cursor < duration:
+        keep.append((cursor, duration))
+    return keep
 
 
 def _serialize(v: Video) -> dict:
@@ -126,6 +175,70 @@ async def update_video(
     db.commit()
     db.refresh(v)
     return _serialize(v)
+
+
+@router.post("/{video_id}/edit")
+async def edit_video(
+    video_id: str,
+    payload: EditPayload,
+    db: Session = Depends(get_db),
+    _: None = Depends(require_api_key),
+):
+    """Trims or cuts `video_id` into a brand-new Video row; the source is
+    never modified. The actual ffmpeg work happens in the transcode queue
+    (services/editor.py) so it can't fork unbounded ffmpeg processes."""
+    source = db.get(Video, video_id)
+    if not source:
+        raise HTTPException(404, "Video not found")
+    if source.status != "ready" or not source.file_path or not Path(source.file_path).exists():
+        raise HTTPException(409, "Source video isn't ready to edit")
+    if not source.duration or source.duration <= 0:
+        raise HTTPException(422, "Source video has no known duration")
+
+    duration = source.duration
+
+    if payload.mode == "trim":
+        if payload.start is None or payload.end is None:
+            raise HTTPException(422, "Trim requires both start and end")
+        keep_ranges = _clamp_and_merge_ranges([(payload.start, payload.end)], duration)
+        if not keep_ranges:
+            raise HTTPException(422, "Trim range is empty or out of bounds")
+    else:
+        if not payload.ranges:
+            raise HTTPException(422, "Cut requires at least one range")
+        cut_ranges = _clamp_and_merge_ranges(payload.ranges, duration)
+        keep_ranges = _complement(cut_ranges, duration)
+        if not keep_ranges:
+            raise HTTPException(422, "Cut removes the entire video")
+
+    total_kept = sum(end - start for start, end in keep_ranges)
+    if total_kept < MIN_EDIT_RESULT_SECONDS:
+        raise HTTPException(422, "Result would be zero-length")
+
+    new_id = str(uuid.uuid4())
+    dest = settings.originals_dir / f"{new_id}.mp4"
+    title = (payload.title or "").strip() or f"{source.title} (edited)"
+
+    new_video = Video(
+        id=new_id,
+        title=title,
+        description=source.description,
+        tags=source.tags,
+        original_filename=source.original_filename,
+        file_path=str(dest),
+        file_size=0,
+        status="processing",
+    )
+    db.add(new_video)
+    db.commit()
+
+    await transcode_queue.enqueue(
+        new_id,
+        kind="edit",
+        payload={"source_path": source.file_path, "keep_ranges": keep_ranges},
+    )
+
+    return {"id": new_id, "status": new_video.status}
 
 
 @router.delete("/{video_id}")

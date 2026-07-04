@@ -130,14 +130,32 @@ def generate_hls_ladder(input_path: Path, hls_dir: Path, source_width: int | Non
     _write_master_playlist(hls_dir, variants, dimensions)
 
 
-def _generate_hls(video: Video) -> None:
+def generate_hls_for_video(video: Video) -> None:
     hls_dir = settings.hls_dir / video.id
     generate_hls_ladder(Path(video.file_path), hls_dir, video.width, video.height)
     video.hls_path = str(hls_dir)
     video.hls_ready = True
 
 
-def process_video(video_id: str) -> None:
+def extract_metadata_and_thumbnail(video: Video) -> None:
+    """Populates duration/dimensions/codec and generates the thumbnail for
+    `video.file_path`. Raises on ffmpeg/ffprobe failure - callers decide how
+    to react (both process_video and editor.process_edit mark status=error)."""
+    meta = probe_metadata(Path(video.file_path))
+    video.duration = meta["duration"]
+    video.width = meta["width"]
+    video.height = meta["height"]
+    video.fps = meta["fps"]
+    video.codec = meta["codec"]
+    video.bitrate = meta["bitrate"]
+
+    settings.thumbnails_dir.mkdir(parents=True, exist_ok=True)
+    thumb_path = settings.thumbnails_dir / f"{video.id}.jpg"
+    generate_thumbnail(Path(video.file_path), thumb_path, video.duration)
+    video.thumbnail_path = str(thumb_path)
+
+
+def process_video(video_id: str, payload: dict | None = None) -> None:
     """Full pipeline for a freshly uploaded video: metadata, thumbnail, HLS ladder.
 
     Metadata/thumbnail failures mean the file itself is unusable -> status=error.
@@ -151,19 +169,7 @@ def process_video(video_id: str) -> None:
             return
 
         try:
-            meta = probe_metadata(Path(video.file_path))
-            video.duration = meta["duration"]
-            video.width = meta["width"]
-            video.height = meta["height"]
-            video.fps = meta["fps"]
-            video.codec = meta["codec"]
-            video.bitrate = meta["bitrate"]
-
-            settings.thumbnails_dir.mkdir(parents=True, exist_ok=True)
-            thumb_path = settings.thumbnails_dir / f"{video_id}.jpg"
-            generate_thumbnail(Path(video.file_path), thumb_path, video.duration)
-            video.thumbnail_path = str(thumb_path)
-
+            extract_metadata_and_thumbnail(video)
             video.status = "ready"
             db.commit()
         except Exception as exc:  # noqa: BLE001 - any ffmpeg/ffprobe failure marks the video errored
@@ -173,7 +179,7 @@ def process_video(video_id: str) -> None:
             return
 
         try:
-            _generate_hls(video)
+            generate_hls_for_video(video)
             db.commit()
         except Exception as exc:  # noqa: BLE001
             print(f"[transcoder] HLS generation failed for {video_id}: {exc}")
@@ -181,7 +187,7 @@ def process_video(video_id: str) -> None:
         db.close()
 
 
-def regenerate_hls(video_id: str) -> None:
+def regenerate_hls(video_id: str, payload: dict | None = None) -> None:
     """Rebuild HLS for a video whose renditions were purged by retention."""
     db = SessionLocal()
     try:
@@ -189,7 +195,7 @@ def regenerate_hls(video_id: str) -> None:
         if not video:
             return
         try:
-            _generate_hls(video)
+            generate_hls_for_video(video)
             db.commit()
         except Exception as exc:  # noqa: BLE001
             print(f"[transcoder] HLS regeneration failed for {video_id}: {exc}")

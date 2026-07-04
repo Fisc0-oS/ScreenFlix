@@ -55,6 +55,10 @@ export async function updateVideo(id, payload, apiKey) {
   return request(`/api/videos/${encodeURIComponent(id)}`, { method: "PATCH", apiKey, json: payload });
 }
 
+export async function editVideo(id, payload, apiKey) {
+  return request(`/api/videos/${encodeURIComponent(id)}/edit`, { method: "POST", apiKey, json: payload });
+}
+
 /** Fail soft to "no live streams" if MediaMTX is unreachable. */
 export async function getLive() {
   try {
