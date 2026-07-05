@@ -2,13 +2,14 @@ import asyncio
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy.orm import Session
 
-from .auth import seed_admin
+from .auth import assert_live_stream_visible, get_current_user, seed_admin
 from .config import settings
-from .models import SessionLocal, init_db
+from .models import SessionLocal, User, get_db, init_db
 from .routes import auth, live, stream, upload, users, videos
 from .services.cleanup import purge_stale_hls
 from .services.live_ingest import ingest_finished_live_recordings
@@ -60,6 +61,7 @@ async def lifespan(app: FastAPI):
         retention_task.cancel()
         live_ingest_task.cancel()
         await transcode_queue.stop()
+        await live.close_hls_proxy_client()
 
 
 app = FastAPI(title="ScreenFlix", lifespan=lifespan)
@@ -106,8 +108,19 @@ async def player_page(video_id: str):
 
 
 @app.get("/live/{key}")
-async def live_page(key: str):
-    return FileResponse(WEB_DIR / "live.html")
+async def live_page(key: str, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    # Unlike /player/{id} (always served, visibility enforced only by the
+    # data API), the live page itself is gated: a private stream's page
+    # 404s for a viewer, not just its data - a shared /live/{key} link for a
+    # stream that was never public shouldn't even reveal a page exists.
+    assert_live_stream_visible(db, key, user)
+    # No-store is required, not just nice-to-have: FileResponse otherwise
+    # sends Last-Modified/ETag with no Cache-Control, and browsers apply
+    # heuristic caching to that - a viewer who loaded this page while the
+    # stream was public would keep getting the cached 200 straight from
+    # disk cache (no request even reaching the server) after an admin
+    # unpublishes it, defeating the check above entirely.
+    return FileResponse(WEB_DIR / "live.html", headers={"Cache-Control": "no-store"})
 
 
 if __name__ == "__main__":

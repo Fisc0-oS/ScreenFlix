@@ -70,6 +70,19 @@ class UserSession(Base):
     expires_at = Column(DateTime, nullable=False)
 
 
+class LiveStream(Base):
+    """Per-stream-key visibility setting, independent of whether the key is
+    currently broadcasting - lets an admin configure a key's default before
+    it's ever live, and the setting survives restarts. A key with no row
+    here is "private", the same default new Video rows get."""
+
+    __tablename__ = "live_streams"
+
+    key = Column(String, primary_key=True)
+    visibility = Column(String, nullable=False, default="private")
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
 class ChunkedUpload(Base):
     __tablename__ = "chunked_uploads"
 

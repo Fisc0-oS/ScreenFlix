@@ -71,8 +71,11 @@ function liveCardHtml(stream) {
       </div>
       <div class="absolute inset-0 p-stack-md flex flex-col justify-between bg-gradient-to-t from-background/90 via-transparent to-transparent">
         <div class="flex justify-between items-start">
-          <div class="live-pulse bg-violet text-white font-label-sm text-label-sm px-2 py-1 rounded flex items-center gap-1 uppercase">
-            <span class="w-2 h-2 rounded-full bg-white block"></span> Live
+          <div class="flex items-center gap-1">
+            <div class="live-pulse bg-violet text-white font-label-sm text-label-sm px-2 py-1 rounded flex items-center gap-1 uppercase">
+              <span class="w-2 h-2 rounded-full bg-white block"></span> Live
+            </div>
+            ${stream.visibility === "private" ? `<span class="glass-panel px-2 py-1 rounded font-label-sm text-label-sm text-error border-error/40">Private</span>` : ""}
           </div>
           <div class="glass-panel font-label-sm text-label-sm px-2 py-1 rounded flex items-center gap-1">
             <span class="material-symbols-outlined text-[14px]">visibility</span> ${formatViews(stream.reader_count)}

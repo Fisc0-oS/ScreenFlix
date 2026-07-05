@@ -52,15 +52,16 @@ screenflix/
 ```bash
 git clone <this repo> screenflix && cd screenflix
 cp .env.example .env
-# edit .env: set API_KEY and RTMP_PUBLISH_PASS to real random values
-# (python3 -c "import secrets; print(secrets.token_urlsafe(32))"), and
-# PUBLIC_HOST to the server's LAN IP or hostname - not "localhost", that's
-# only correct if you're browsing from the server itself.
+# edit .env: set ADMIN_PASSWORD and RTMP_PUBLISH_PASS to real random values
+# (python3 -c "import secrets; print(secrets.token_urlsafe(32))")
 docker compose up --build -d
 ```
 
-- Web UI: `http://<PUBLIC_HOST>:8000`
-- RTMP publish (from OBS or the recorder): `rtmp://<PUBLIC_HOST>:1935/live/{stream_key}?user=<RTMP_PUBLISH_USER>&pass=<RTMP_PUBLISH_PASS>`
+- Web UI: `http://<server-host>:8000` (your server's LAN IP or hostname -
+  not "localhost", that's only correct if you're browsing from the server
+  itself). First login is `ADMIN_USERNAME`/`ADMIN_PASSWORD` from `.env`,
+  which forces a password change immediately.
+- RTMP publish (from OBS or the recorder): `rtmp://<server-host>:1935/live/{stream_key}?user=<RTMP_PUBLISH_USER>&pass=<RTMP_PUBLISH_PASS>`
 
 Check it's healthy:
 
@@ -72,12 +73,13 @@ curl http://localhost:8000/healthz   # {"status": "ok"}
 
 | Variable | Purpose |
 |---|---|
-| `API_KEY` | Required in the `X-API-Key` header for all mutating endpoints (upload, delete, metadata edit, trim/cut). Read-only endpoints (list, stream, thumbnails, live) are open on the LAN - see [Security](#security-not-hardened-for-the-public-internet). |
+| `ADMIN_USERNAME` / `ADMIN_PASSWORD` | Seeds the first admin account on first run only (ignored once an admin exists in the DB). `ADMIN_PASSWORD` must be at least 12 characters and not a common/placeholder password. The seeded account is forced to change its password on first login. |
+| `SESSION_LIFETIME_DAYS` | Session cookie lifetime, in days. |
+| `COOKIE_SECURE` | Adds the `Secure` attribute to the session cookie - leave `false` for plain-HTTP LAN deployments (the default), set `true` once you put TLS in front. |
 | `STORAGE_ROOT` | Where originals, HLS renditions, thumbnails, live recordings pending ingest, and the SQLite DB live. See [Storage](#storage) below. |
 | `MEDIAMTX_API_URL` | Internal URL the server uses to query MediaMTX's admin API (`/api/live`). Not reachable from outside the compose network by design. |
-| `PUBLIC_HLS_PORT` | Port `/api/live`'s `hls_url` points viewers at for HLS playback (the hostname part comes from the request's own `Host` header, so it works for whichever address a viewer actually used to reach the server - `PUBLIC_HOST` is only a fallback if that header is ever missing). |
-| `PUBLIC_HOST` | Fallback hostname (see above) and what the setup instructions tell you to browse to. |
-| `RTMP_PUBLISH_USER` / `RTMP_PUBLISH_PASS` | Credentials required to publish (not read) an RTMP stream to MediaMTX. Anonymous publish is rejected. |
+| `MEDIAMTX_HLS_URL` | Internal URL the server proxies live HLS (playlists/segments) through, so live media requests get the same session/visibility check as everything else. Also not reachable from outside the compose network - MediaMTX's HLS port is not published to the host. |
+| `RTMP_PUBLISH_USER` / `RTMP_PUBLISH_PASS` | Credentials required to publish (not watch) an RTMP stream to MediaMTX. Anonymous publish is rejected. |
 | `HLS_RETENTION_DAYS` | Videos unwatched for this many days have their HLS renditions purged (regenerated on next playback request) to save disk; originals are never deleted by this job. |
 
 ### Development without Docker
@@ -133,13 +135,13 @@ RTMP publishing.
 ### Streaming in with OBS
 
 1. **Settings → Stream → Service: Custom...**
-2. **Server**: `rtmp://<PUBLIC_HOST>:1935/live`
+2. **Server**: `rtmp://<server-host>:1935/live`
 3. **Stream Key**: `{any-stream-key}?user=<RTMP_PUBLISH_USER>&pass=<RTMP_PUBLISH_PASS>`
    (the stream key becomes the URL you watch at, e.g. key `desktop` →
-   `http://<PUBLIC_HOST>:8000/live/desktop`)
+   `http://<server-host>:8000/live/desktop`)
 
 Equivalently, as one full URL (for `ffmpeg -f flv` or the recorder's Go Live
-tab): `rtmp://<PUBLIC_HOST>:1935/live/{any-stream-key}?user=<RTMP_PUBLISH_USER>&pass=<RTMP_PUBLISH_PASS>`
+tab): `rtmp://<server-host>:1935/live/{any-stream-key}?user=<RTMP_PUBLISH_USER>&pass=<RTMP_PUBLISH_PASS>`
 
 **Credentials must be query-string params, not `rtmp://user:pass@host/...`
 userinfo** - that's the more common-looking form for e.g. FTP/HTTP URLs, but
@@ -156,8 +158,17 @@ that app, and mute/remove "Desktop Audio" so system sounds and other apps
 don't bleed in.
 
 The stream appears in the web UI's "Live Now" section within ~10s (polled
-every 10s) and at `http://<PUBLIC_HOST>:8000/live/{stream-key}`. Playback
-(reading) is open - anyone on the LAN can watch without credentials.
+every 10s) and at `http://<server-host>:8000/live/{stream-key}`.
+
+**Every stream is private by default** - only an admin can see or watch it,
+same as an uploaded video. From the live page, an admin gets a Public/Private
+toggle to make a specific stream key visible to viewers; toggling it back to
+private immediately cuts off any viewer currently watching (every playlist
+and segment request is re-checked, not just the initial page load). MediaMTX
+itself never serves HLS to a browser directly - the server proxies every live
+media request through `/api/live/{key}/hls/...`, gated by the same
+login+visibility check as everything else, and MediaMTX's HLS port isn't
+published to the host at all (see `docker-compose.yml`).
 
 ### Live streams are automatically saved to the library
 
@@ -203,9 +214,9 @@ than never finishing.
 
 ## Editing videos
 
-The player has two editing tools, both authenticated (`X-API-Key`) and
-both **non-destructive** - they always write a new video and leave the
-source untouched:
+The player has two editing tools, both admin-only and both
+**non-destructive** - they always write a new video and leave the source
+untouched:
 
 - **Metadata** (pencil icon): title, description, and tags as removable
   chips. This is what makes the library's tag filter chips (Meetings,
@@ -302,31 +313,41 @@ encoders ffmpeg *can* use in principle even when the matching GPU/driver
 isn't present. If none of the hardware encoders pass, it falls back to
 `libx265` (software).
 
+## Accounts, roles, and privacy
+
+Every account is either **admin** or **viewer**. There's no public
+sign-up - the admin creates viewer accounts from the Users page
+(account menu → Manage users). Auth is a server-side session (httponly
+cookie), not a shared secret: every data and mutating endpoint requires a
+valid session, and every mutating one additionally requires the admin role,
+enforced per-request on the server (not just hidden in the UI).
+
+Everything is **private by default** and an admin has to explicitly publish
+it: uploaded/edited videos, auto-saved live recordings, and live streams
+themselves (an admin toggles a stream key public/private from the live
+page). A viewer only ever sees public content - private videos and streams
+return 404 (not 403) to a viewer, identical to a nonexistent id, so a
+hand-crafted request can't distinguish "private" from "doesn't exist."
+
 ## Security: not hardened for the public internet
 
 ScreenFlix is built for a trusted home/office LAN, not for exposure on the
 open internet. Specifically:
 
-- **Read endpoints are open by design.** Listing videos, streaming
-  (HLS/direct), thumbnails, and watching a live stream require no
-  credentials at all - anyone who can reach the server on the network can
-  watch. Only mutating actions (upload, delete, metadata edit, trim/cut)
-  require `API_KEY`.
-- **A single shared API key**, not per-user accounts - fine for "the few
-  people on my LAN," not for anything resembling multi-tenant access
-  control.
-- **No TLS.** Everything is plain HTTP/RTMP; credentials and video content
-  cross the network unencrypted.
-- **No rate limiting or brute-force protection** on the API key or RTMP
+- **No TLS.** Everything is plain HTTP/RTMP; session cookies, credentials,
+  and video content cross the network unencrypted. Set `COOKIE_SECURE=true`
+  once you put TLS in front (see below).
+- **No rate limiting or brute-force protection** on login or RTMP publish
   credentials.
 
 If you want to reach ScreenFlix from outside your LAN, don't just
 port-forward it. Put something in front of it that actually provides
-authentication and encryption for the public internet - a
+encryption for the public internet - a
 WireGuard/[Tailscale](https://tailscale.com/) network (recommended: this
 gets you "feels local" access from anywhere with no exposed ports at all),
-or a reverse proxy (Caddy/nginx/Traefik) terminating TLS and adding its own
-auth layer in front of ports 8000/1935/8888.
+or a reverse proxy (Caddy/nginx/Traefik) terminating TLS in front of ports
+8000/1935 (MediaMTX's HLS and admin API ports, 8888/9997, are never
+published to the host at all - see `docker-compose.yml`).
 
 ## 4. Acceptance checks
 

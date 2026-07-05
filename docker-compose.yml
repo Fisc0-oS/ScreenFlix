@@ -8,6 +8,7 @@ services:
     environment:
       STORAGE_ROOT: /srv/videos
       MEDIAMTX_API_URL: http://mediamtx:9997
+      MEDIAMTX_HLS_URL: http://mediamtx:8888
     ports:
       - "8000:8000"
     volumes:
@@ -35,9 +36,13 @@ services:
       - /srv/videos:/srv/videos
     ports:
       - "1935:1935"   # RTMP publish (LAN)
-      - "8888:8888"   # HLS output (LAN)
-      # The 9997 admin API is intentionally NOT published: it's only used by
-      # the "server" container over the compose network (MEDIAMTX_API_URL).
-      # Uncomment below if you need to hit it directly for debugging.
+      # HLS (8888) and the admin API (9997) are intentionally NOT published:
+      # both are only used by the "server" container over the compose
+      # network (MEDIAMTX_HLS_URL / MEDIAMTX_API_URL). HLS used to be
+      # published here so viewers' browsers could hit it directly, but
+      # server/routes/live.py now proxies it - a direct, unauthenticated
+      # :8888 would otherwise be a total bypass of live-stream visibility.
+      # Uncomment below if you need to hit either directly for debugging.
+      # - "8888:8888"
       # - "9997:9997"
     restart: unless-stopped

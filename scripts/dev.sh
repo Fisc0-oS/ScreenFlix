@@ -4,10 +4,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 export STORAGE_ROOT="${STORAGE_ROOT:-$(pwd)/data}"
-export API_KEY="${API_KEY:-dev-local-key}"
 export MEDIAMTX_API_URL="${MEDIAMTX_API_URL:-http://localhost:9997}"
-export PUBLIC_HLS_PORT="${PUBLIC_HLS_PORT:-8888}"
-export PUBLIC_HOST="${PUBLIC_HOST:-localhost}"
+export MEDIAMTX_HLS_URL="${MEDIAMTX_HLS_URL:-http://localhost:8888}"
 export RTMP_PUBLISH_USER="${RTMP_PUBLISH_USER:-screenflix}"
 export RTMP_PUBLISH_PASS="${RTMP_PUBLISH_PASS:-dev-local-pass}"
 export HLS_RETENTION_DAYS="${HLS_RETENTION_DAYS:-30}"

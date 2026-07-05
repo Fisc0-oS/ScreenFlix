@@ -7,8 +7,13 @@ class Settings:
     def __init__(self) -> None:
         self.storage_root = Path(os.environ.get("STORAGE_ROOT", "/srv/videos"))
         self.mediamtx_api_url = os.environ.get("MEDIAMTX_API_URL", "http://mediamtx:9997")
-        self.public_hls_port = int(os.environ.get("PUBLIC_HLS_PORT", "8888"))
-        self.public_host = os.environ.get("PUBLIC_HOST", "localhost")
+        # Internal-only URL for MediaMTX's HLS output - server/routes/live.py
+        # proxies through this rather than clients hitting MediaMTX's HLS
+        # port directly, so live media requests go through the same
+        # session/visibility check as everything else. Not published to the
+        # host (see docker-compose.yml) for the same reason the admin API on
+        # MEDIAMTX_API_URL isn't.
+        self.mediamtx_hls_url = os.environ.get("MEDIAMTX_HLS_URL", "http://mediamtx:8888")
         self.rtmp_publish_user = os.environ.get("RTMP_PUBLISH_USER", "screenflix")
         self.rtmp_publish_pass = os.environ.get("RTMP_PUBLISH_PASS", "")
         self.hls_retention_days = int(os.environ.get("HLS_RETENTION_DAYS", "30"))

@@ -7,7 +7,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from .config import settings
-from .models import User, UserSession, Video, get_db
+from .models import LiveStream, User, UserSession, Video, get_db
 
 MIN_PASSWORD_LENGTH = 12
 MAX_PASSWORD_BYTES = 72  # bcrypt silently truncates beyond this
@@ -163,3 +163,17 @@ def get_visible_video(db: Session, video_id: str, user: User) -> Video:
     if not v or (user.role != "admin" and v.visibility != "public"):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Video not found")
     return v
+
+
+def get_live_visibility(db: Session, key: str) -> str:
+    row = db.get(LiveStream, key)
+    return row.visibility if row else "private"
+
+
+def assert_live_stream_visible(db: Session, key: str, user: User) -> None:
+    """Same reasoning as get_visible_video: a viewer requesting a private (or
+    never-configured, which defaults private) stream key gets a 404, not a
+    403 - the status code must not distinguish "private" from "doesn't
+    exist"."""
+    if user.role != "admin" and get_live_visibility(db, key) != "public":
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Stream not found")

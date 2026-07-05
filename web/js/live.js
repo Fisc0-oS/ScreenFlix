@@ -1,5 +1,5 @@
-import { getLive, requireUser } from "./api.js";
-import { renderNav, formatViews, toggleFullscreen } from "./ui.js";
+import { getLive, getLiveStreamConfig, publishLiveStream, requireUser, unpublishLiveStream } from "./api.js";
+import { renderNav, formatViews, showToast, toggleFullscreen } from "./ui.js";
 
 const STREAM_KEY = decodeURIComponent(window.location.pathname.split("/").filter(Boolean)[1] || "");
 const POLL_MS = 5_000;
@@ -145,12 +145,52 @@ function setupControls() {
   });
 }
 
+let currentVisibility = "private";
+
+function updateVisibilityButton() {
+  const btn = document.getElementById("visibility-toggle-btn");
+  btn.innerHTML = currentVisibility === "public"
+    ? '<span class="material-symbols-outlined text-[20px]">public</span> Public'
+    : '<span class="material-symbols-outlined text-[20px]">lock</span> Private';
+}
+
+/** Admin-only, and shown regardless of live/offline state - "at any time"
+ * per the spec, since an admin might want to pre-approve a key before it
+ * ever goes live, not just while watching it. */
+async function setupVisibilityToggle() {
+  const bar = document.getElementById("admin-visibility-bar");
+  bar.classList.remove("hidden");
+  bar.classList.add("flex");
+
+  try {
+    const cfg = await getLiveStreamConfig(STREAM_KEY);
+    currentVisibility = cfg.visibility;
+  } catch {
+    currentVisibility = "private";
+  }
+  updateVisibilityButton();
+
+  document.getElementById("visibility-toggle-btn").addEventListener("click", async () => {
+    try {
+      const result = currentVisibility === "public"
+        ? await unpublishLiveStream(STREAM_KEY)
+        : await publishLiveStream(STREAM_KEY);
+      currentVisibility = result.visibility;
+      updateVisibilityButton();
+      showToast(currentVisibility === "public" ? "Stream published" : "Stream unpublished");
+    } catch (err) {
+      showToast(`Failed: ${err.message}`, { variant: "error" });
+    }
+  });
+}
+
 async function init() {
   const user = await requireUser();
   if (!user) return;
 
   renderNav({ active: "live", user });
   setupControls();
+  if (user.role === "admin") await setupVisibilityToggle();
   poll();
   setInterval(poll, POLL_MS);
 }

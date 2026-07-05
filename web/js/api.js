@@ -143,6 +143,20 @@ export async function getLive() {
   }
 }
 
+/** Admin-only: a stream key's configured visibility, regardless of whether
+ * it's currently broadcasting. */
+export async function getLiveStreamConfig(key) {
+  return request(`/api/live/${encodeURIComponent(key)}`);
+}
+
+export async function publishLiveStream(key) {
+  return request(`/api/live/${encodeURIComponent(key)}/publish`, { method: "POST" });
+}
+
+export async function unpublishLiveStream(key) {
+  return request(`/api/live/${encodeURIComponent(key)}/unpublish`, { method: "POST" });
+}
+
 export async function initUpload(payload) {
   return request("/api/upload/init", { method: "POST", json: payload });
 }
