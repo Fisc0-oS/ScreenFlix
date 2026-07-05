@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>404 - Scene Not Found | ScreenFlix</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Inter:wght@300;400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind Theme Configuration -->
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "tertiary-container": "#908ea8",
+                    "surface-container-high": "#2a2931",
+                    "on-primary-fixed-variant": "#91002b",
+                    "inverse-on-surface": "#303038",
+                    "on-surface": "#e4e1ec",
+                    "surface-dim": "#13131a",
+                    "secondary-fixed": "#e8deff",
+                    "on-error-container": "#ffdad6",
+                    "on-primary": "#67001c",
+                    "on-surface-variant": "#e2bebf",
+                    "on-error": "#690005",
+                    "on-secondary": "#370096",
+                    "secondary-fixed-dim": "#cdbdff",
+                    "background": "#13131a",
+                    "surface-container-lowest": "#0e0e15",
+                    "on-secondary-fixed": "#20005f",
+                    "outline": "#a9898a",
+                    "surface-tint": "#ffb2b7",
+                    "surface-container-highest": "#34343c",
+                    "primary-fixed": "#ffdadb",
+                    "error-container": "#93000a",
+                    "primary": "#ffb2b7",
+                    "on-secondary-container": "#c0acff",
+                    "on-primary-container": "#5b0017",
+                    "inverse-surface": "#e4e1ec",
+                    "surface": "#13131a",
+                    "primary-fixed-dim": "#ffb2b7",
+                    "outline-variant": "#5a4042",
+                    "surface-container": "#1f1f26",
+                    "secondary-container": "#5203d5",
+                    "on-tertiary": "#2f2e43",
+                    "surface-container-low": "#1b1b22",
+                    "tertiary-fixed-dim": "#c6c4df",
+                    "tertiary": "#c6c4df",
+                    "error": "#ffb4ab",
+                    "primary-container": "#fc536d",
+                    "surface-variant": "#34343c",
+                    "surface-bright": "#393841",
+                    "secondary": "#cdbdff",
+                    "on-tertiary-fixed": "#1a1a2e",
+                    "on-secondary-fixed-variant": "#4f00d0",
+                    "on-background": "#e4e1ec",
+                    "on-tertiary-fixed-variant": "#45455b",
+                    "inverse-primary": "#b71d3f",
+                    "tertiary-fixed": "#e2e0fc",
+                    "on-primary-fixed": "#40000e",
+                    "on-tertiary-container": "#28283c"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "margin-mobile": "20px",
+                    "margin-desktop": "64px",
+                    "gutter": "24px",
+                    "stack-md": "16px",
+                    "container-max": "1440px",
+                    "section-gap": "80px",
+                    "stack-sm": "8px",
+                    "stack-lg": "32px"
+            },
+            "fontFamily": {
+                    "label-sm": ["Inter"],
+                    "headline-lg": ["Space Grotesk"],
+                    "headline-md": ["Space Grotesk"],
+                    "body-md": ["Inter"],
+                    "headline-lg-mobile": ["Space Grotesk"],
+                    "body-lg": ["Inter"],
+                    "display-lg": ["Space Grotesk"]
+            },
+            "fontSize": {
+                    "label-sm": ["12px", {"lineHeight": "1", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                    "headline-lg": ["40px", {"lineHeight": "1.2", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                    "headline-md": ["24px", {"lineHeight": "1.3", "fontWeight": "500"}],
+                    "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                    "headline-lg-mobile": ["32px", {"lineHeight": "1.2", "fontWeight": "600"}],
+                    "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                    "display-lg": ["64px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #13131a;
+            color: #e4e1ec;
+            overflow-x: hidden;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .coral-glow {
+            text-shadow: 0 0 30px rgba(233, 69, 96, 0.4);
+        }
+
+        .btn-primary-glow:hover {
+            box-shadow: 0 0 15px rgba(233, 69, 96, 0.6);
+        }
+
+        .cinematic-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            filter: brightness(0.3) blur(4px);
+        }
+
+        .flicker-animation {
+            animation: flicker 4s infinite;
+        }
+
+        @keyframes flicker {
+            0%, 18%, 22%, 25%, 53%, 57%, 100% { opacity: 1; }
+            20%, 24%, 55% { opacity: 0.8; }
+        }
+
+        .glitch-text {
+            position: relative;
+        }
+        
+        .glitch-text::before,
+        .glitch-text::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body class="font-body-md text-body-md selection:bg-primary-container/30">
+<!-- TopNavBar -->
+<nav class="fixed top-0 w-full z-50 flex justify-between items-center px-margin-desktop py-4 bg-surface/80 dark:bg-surface/80 backdrop-blur-xl border-b border-white/10">
+<div class="font-headline-md text-headline-md font-bold text-primary dark:text-primary tracking-tight">
+            ScreenFlix
+        </div>
+<div class="hidden md:flex items-center space-x-8">
+<a class="text-on-surface-variant/70 font-medium hover:text-on-surface transition-colors" href="#">Movies</a>
+<a class="text-on-surface-variant/70 font-medium hover:text-on-surface transition-colors" href="#">TV Shows</a>
+<a class="text-primary font-bold border-b-2 border-primary pb-1" href="#">My Library</a>
+<a class="text-on-surface-variant/70 font-medium hover:text-on-surface transition-colors" href="#">Live</a>
+</div>
+<div class="flex items-center space-x-6">
+<button class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-colors cursor-pointer">notifications</button>
+<button class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-colors cursor-pointer">account_circle</button>
+</div>
+</nav>
+<!-- Cinematic Background Image -->
+<div class="cinematic-bg" data-alt="A cinematic, wide-angle shot of an empty, dimly lit vintage movie theater with rows of plush velvet seats. A faint, dusty beam of light cuts through the darkness from a projection booth, creating a moody noir atmosphere. The color palette is dominated by deep charcoal shadows and subtle glints of metallic silver, with a very faint atmospheric haze filling the air. The scene evokes a sense of forgotten history and technological silence." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCSl-W7G8cP1DIEgCswJbaQXp_qn_temWp3g2ru8Dj1YoRUJhMD1HrUcvVT7q1pdQFLxCTF4Wvb_W8qYUAoEaxSAfK1Mxz3xhcKx3bBcuOlydka25_5eKnjvDI3RQcTOigyU1BRsDLarCsxvC2qVlMial7PpYt_oLUtVOF9JIkILNhssSnrDOSq8l8XDscHlRcnvP3xXB-BzkJiBtwBBHJn5uadSqKGGq4bJli6vNV5AjcYAxDbhpYgY7t5d1GYXbFT5tolxO4vzSU4')"></div>
+<!-- Main Content Canvas -->
+<main class="min-h-screen flex items-center justify-center px-margin-mobile relative">
+<!-- Floating Light Glows -->
+<div class="absolute top-1/4 left-1/4 w-96 h-96 bg-primary-container/10 rounded-full blur-[120px]"></div>
+<div class="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-secondary-container/5 rounded-full blur-[150px]"></div>
+<div class="max-w-3xl w-full text-center z-10">
+<!-- 404 Visual -->
+<div class="relative inline-block mb-8">
+<h1 class="font-display-lg text-[12rem] md:text-[18rem] leading-none tracking-tighter text-white opacity-5 select-none font-bold">
+                    404
+                </h1>
+<div class="absolute inset-0 flex items-center justify-center">
+<h1 class="font-display-lg text-8xl md:text-[10rem] font-bold text-transparent bg-clip-text bg-gradient-to-br from-white via-white/80 to-primary/40 coral-glow flicker-animation">
+                        404
+                    </h1>
+</div>
+</div>
+<!-- Error Message -->
+<div class="space-y-6">
+<h2 class="font-headline-lg text-headline-lg md:text-headline-lg text-white tracking-tight">
+                    Scene Not Found
+                </h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-xl mx-auto leading-relaxed">
+                    The recording you are looking for has been <span class="text-white italic">archived</span> or never existed in this timeline.
+                </p>
+<!-- CTA -->
+<div class="pt-8 flex flex-col md:flex-row items-center justify-center gap-6">
+<a class="group relative px-10 py-4 bg-[#E94560] text-white font-bold rounded-full overflow-hidden transition-all duration-300 transform active:scale-95 btn-primary-glow" href="#">
+<span class="relative z-10 flex items-center gap-2">
+<span class="material-symbols-outlined">video_library</span>
+                            Return to Library
+                        </span>
+<div class="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></div>
+</a>
+<a class="px-10 py-4 glass-panel text-white font-medium rounded-full hover:bg-white/10 transition-all duration-300 flex items-center gap-2" href="#">
+<span class="material-symbols-outlined">search</span>
+                        Search Instead
+                    </a>
+</div>
+</div>
+</div>
+</main>
+<!-- Bottom Navigation (Mobile Only) -->
+<nav class="fixed bottom-0 w-full z-50 flex justify-around items-center px-margin-mobile py-3 md:hidden bg-surface-container/90 dark:bg-surface-container/90 backdrop-blur-2xl border-t border-white/10 rounded-t-xl shadow-[0_-8px_32px_rgba(233,69,96,0.1)]">
+<button class="flex flex-col items-center justify-center text-on-surface-variant hover:opacity-80 transition-all">
+<span class="material-symbols-outlined">home</span>
+<span class="font-label-sm text-label-sm">Home</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant hover:opacity-80 transition-all">
+<span class="material-symbols-outlined">search</span>
+<span class="font-label-sm text-label-sm">Search</span>
+</button>
+<button class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-xl px-4 py-1 active:scale-95 transition-all">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">video_library</span>
+<span class="font-label-sm text-label-sm">Library</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant hover:opacity-80 transition-all">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label-sm text-label-sm">Profile</span>
+</button>
+</nav>
+<!-- Background Interactivity Script -->
+<script>
+        document.addEventListener('mousemove', (e) => {
+            const glow = document.querySelector('.coral-glow');
+            const x = e.clientX / window.innerWidth;
+            const y = e.clientY / window.innerHeight;
+            
+            // Subtle movement of the glow based on mouse position
+            const moveX = (x - 0.5) * 20;
+            const moveY = (y - 0.5) * 20;
+            
+            if (glow) {
+                glow.style.transform = `translate(${moveX}px, ${moveY}px)`;
+            }
+        });
+
+        // Simulating signal interference
+        setInterval(() => {
+            const heading = document.querySelector('h2');
+            if (Math.random() > 0.95) {
+                heading.classList.add('opacity-50');
+                setTimeout(() => heading.classList.remove('opacity-50'), 150);
+            }
+        }, 2000);
+    </script>
+</body></html>

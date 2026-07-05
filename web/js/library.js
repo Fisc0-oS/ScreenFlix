@@ -159,6 +159,19 @@ function handleSearch(value) {
   refreshGrid();
 }
 
+/** Lets other pages (the 404 page's "Search Instead" button) link to
+ * `/?search=1` and land with the search box already open and focused. */
+function focusSearchIfRequested() {
+  if (!new URLSearchParams(window.location.search).has("search")) return;
+  const isMobile = window.matchMedia("(max-width: 767px)").matches;
+  if (isMobile) {
+    document.getElementById("mobile-search-toggle")?.click();
+    document.getElementById("nav-search-input-mobile")?.focus();
+  } else {
+    document.getElementById("nav-search-input")?.focus();
+  }
+}
+
 async function init() {
   const user = await requireUser();
   if (!user) return;
@@ -169,6 +182,7 @@ async function init() {
   refreshGrid();
   refreshLiveNow();
   setInterval(refreshLiveNow, LIVE_POLL_MS);
+  focusSearchIfRequested();
 }
 
 init();

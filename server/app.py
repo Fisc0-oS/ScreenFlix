@@ -2,10 +2,11 @@ import asyncio
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import Depends, FastAPI
-from fastapi.responses import FileResponse
+from fastapi import Depends, FastAPI, Request
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .auth import assert_live_stream_visible, get_current_user, seed_admin
 from .config import settings
@@ -121,6 +122,19 @@ async def live_page(key: str, db: Session = Depends(get_db), user: User = Depend
     # disk cache (no request even reaching the server) after an admin
     # unpublishes it, defeating the check above entirely.
     return FileResponse(WEB_DIR / "live.html", headers={"Cache-Control": "no-store"})
+
+
+@app.exception_handler(StarletteHTTPException)
+async def not_found_page_handler(request: Request, exc: StarletteHTTPException):
+    """A 404 on any page route (an unmatched path, or a page-level check
+    like /live/{key}'s visibility gate) is a real browser navigation, not an
+    API call - serving it the same {"detail": ...} JSON blob API routes use
+    would be a broken-looking page for a human. /api/* keeps the plain JSON
+    body every existing client (this app's own JS, the recorder, curl-based
+    tooling) already depends on; every other 404 gets the styled page."""
+    if exc.status_code == 404 and not request.url.path.startswith("/api/"):
+        return FileResponse(WEB_DIR / "404.html", status_code=404)
+    return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail}, headers=exc.headers)
 
 
 if __name__ == "__main__":
