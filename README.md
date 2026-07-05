@@ -1,23 +1,113 @@
 # ScreenFlix
 
-A private "Netflix for screen recordings," self-hosted for a home/office LAN.
-It's a FastAPI + MediaMTX server with per-user accounts and role-based
-access (admin/viewer) that stores recordings, transcodes them to HLS, and
-serves a web UI (Library / Player / Live / Upload / Users) where you can
-search, tag, edit metadata, trim/cut clips, and control what's public versus
-private - plus an optional cross-platform PyQt6 recorder client (Windows 11,
-macOS, Linux/X11) that captures the screen with FFmpeg and can push a live
-RTMP stream while recording.
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](server/requirements.txt)
+[![FastAPI](https://img.shields.io/badge/backend-FastAPI-009688.svg)](https://fastapi.tiangolo.com/)
+[![Docker Compose](https://img.shields.io/badge/deploy-docker--compose-2496ED.svg)](docker-compose.yml)
+
+**Your own private Netflix for screen recordings and live streams.**
+
+ScreenFlix is a self-hosted video platform for a home or office LAN: record
+your screen (or stream live from OBS), and it shows up in a searchable
+library with adaptive HLS playback, a browser-based trim/cut editor, and
+per-video access control - nothing is visible to anyone until you publish
+it. It's a FastAPI + MediaMTX server, a small vanilla-JS web UI, and an
+optional cross-platform recorder client, all self-contained in Docker
+Compose.
+
+## Features
+
+**Recording & live streaming**
+- Stream in from **OBS** (or any RTMP encoder) or use the included
+  cross-platform **PyQt6 recorder** (Windows 11, macOS, Linux/X11) with a
+  global record hotkey
+- **Low-latency HLS** live streaming via MediaMTX (~1-3s glass-to-glass)
+- Live sessions are **automatically saved to the library** the moment they
+  end - no manual export step
+- **Hardware HEVC encoding** where available (NVENC/QuickSync/VAAPI/AMF/
+  VideoToolbox, auto-detected with a real throwaway test encode, not just
+  trusting ffmpeg's compiled-in list), falling back to `libx265`
+
+**Library & playback**
+- **Adaptive HLS** (1080p/480p ladder, never upscales) with automatic
+  quality switching, plus the original file always available for full-
+  quality seeking
+- **Trim/cut editor** in the browser - keep a range or remove one or more
+  segments, non-destructively (always writes a new video)
+- **Search and tags** across titles, descriptions, and tags, with quick
+  filter chips
+- Fully **responsive** - every page works on mobile, including a native
+  iOS fullscreen fallback for the video player
+
+**Access control**
+- **Admin/viewer accounts** with server-enforced permissions - the API
+  checks every request itself, not just the UI
+- **Private by default, per item** - every upload, edit, and live stream
+  is private until an admin explicitly publishes it; a viewer can't tell a
+  private item apart from one that doesn't exist
+
+## Screenshots
+
+*(add screenshots to `docs/screenshots/` with the filenames below - see the
+note at the end of this section)*
+
+| | |
+|---|---|
+| Library | ![Library](docs/screenshots/library.png) |
+| Player with editing tools | ![Player](docs/screenshots/player.png) |
+| Live streaming | ![Live](docs/screenshots/live.png) |
+| Upload | ![Upload](docs/screenshots/upload.png) |
+| User management (admin) | ![Users](docs/screenshots/users.png) |
+| Mobile | ![Mobile](docs/screenshots/mobile.png) |
+
+## Quick Start
+
+```bash
+git clone <this repo> screenflix && cd screenflix
+cp .env.example .env
+# Edit .env: set ADMIN_PASSWORD and RTMP_PUBLISH_PASS to real random values, e.g.
+#   python3 -c "import secrets; print(secrets.token_urlsafe(32))"
+docker compose up --build -d
+```
+
+1. Open `http://<server-host>:8000` (your server's LAN IP or hostname, not
+   `localhost`) and log in with `ADMIN_USERNAME`/`ADMIN_PASSWORD` from
+   `.env` - you'll be forced to change that password immediately.
+2. **Go live from OBS**: Settings → Stream → Service: *Custom...* → Server
+   `rtmp://<server-host>:1935/live` → Stream Key
+   `mystream?user=<RTMP_PUBLISH_USER>&pass=<RTMP_PUBLISH_PASS>`. Watch it at
+   `http://<server-host>:8000/live/mystream` once you publish it (streams
+   are private by default too - see [below](#accounts-roles-and-privacy)).
+3. Or just **upload a recording** from the Upload page, or run the
+   [optional recorder client](#recorder-client-setup-optional).
+
+That's the fast path - the sections below cover configuration, storage,
+accounts, and the recorder in depth.
 
 ## Architecture
 
-```
-screenflix/
-├── server/          FastAPI app, SQLite models, auth/sessions, transcoding pipeline
-├── web/             static UI served by the server (vanilla JS + Tailwind + hls.js)
-├── recorder/        optional PyQt6 desktop client
-├── mediamtx.yml     live RTMP ingest / LL-HLS output config
-└── docker-compose.yml
+```mermaid
+flowchart LR
+    Browser["Web Browser"]
+    OBS["OBS / ffmpeg"]
+    Recorder["Recorder (PyQt6)"]
+
+    subgraph Compose["Docker Compose"]
+        Server["FastAPI server<br/>accounts · videos · HLS proxy"]
+        MediaMTX["MediaMTX<br/>RTMP ingest + LL-HLS"]
+        DB[("SQLite<br/>videos.db")]
+        Storage[("STORAGE_ROOT<br/>originals / hls / thumbnails")]
+
+        Server <--> DB
+        Server <--> Storage
+        MediaMTX -- "finished recordings" --> Storage
+        Server -- "live HLS proxy + admin API<br/>(internal network only)" --> MediaMTX
+    end
+
+    Browser -- "session cookie" --> Server
+    Recorder -- "chunked upload<br/>(admin session)" --> Server
+    OBS -- "RTMP publish<br/>(user/pass)" --> MediaMTX
+    Recorder -- "RTMP publish<br/>(Go Live)" --> MediaMTX
 ```
 
 - **server** (FastAPI + SQLite) owns all state: accounts/sessions, video
@@ -25,28 +115,32 @@ screenflix/
   the web UI and recorder both talk to. Every data and mutating endpoint is
   authorized per-request on the server (session required; role checked for
   admin-only actions) - the web UI hiding a button is a convenience, not the
-  security boundary. A small in-process queue (`server/services/queue.py`)
-  bounds how many ffmpeg jobs (transcode, HLS regen, trim/cut) run at once.
+  security boundary. A small in-process queue bounds how many ffmpeg jobs
+  (transcode, HLS regen, trim/cut) run at once.
 - **web** is a static site (no build step beyond Tailwind's CSS, no
   framework) served directly by the FastAPI app and driven by vanilla JS
   fetch calls to the API, authenticated with a session cookie.
 - **MediaMTX** handles RTMP ingest and low-latency HLS output for live
-  streaming, and records every live session to disk so the server can pick
-  it up afterward. It has no concept of ScreenFlix's accounts or privacy
-  rules itself - it never talks to SQLite or the rest of the app directly,
-  only through files on the shared storage volume and its own admin API -
-  so the *server* proxies every live playback request through itself
-  (`/api/live/{key}/hls/...`) to enforce visibility, and MediaMTX's own HLS
-  and admin API ports are not reachable from outside the Docker network at
-  all (see [Live streaming](#3-live-streaming)).
-- **recorder** is a standalone desktop app; it logs in as an admin (same
+  streaming, and records every session to disk so the server can pick it up
+  afterward. It has no concept of ScreenFlix's accounts or privacy rules
+  itself, so the *server* proxies every live playback request through
+  itself to enforce visibility, and MediaMTX's own HLS/admin-API ports
+  aren't reachable from outside the Docker network at all.
+- **recorder** is a standalone desktop app that logs in as an admin (same
   session-based auth as the web UI) and only ever talks to the server over
-  the same HTTP API a browser would use (chunked upload) and to MediaMTX
-  over RTMP (Go Live) - it has no special access of its own.
-- Everything durable - originals, HLS renditions, thumbnails, the SQLite DB,
-  live recordings pending ingest - lives under one directory tree,
-  `STORAGE_ROOT`, so backing up or moving the whole app is "copy this
-  directory."
+  the same HTTP API a browser would use, and to MediaMTX over RTMP.
+- Everything durable lives under one directory tree, `STORAGE_ROOT`, so
+  backing up or moving the whole app is "copy this directory."
+
+## Tech stack
+
+| | |
+|---|---|
+| Backend | Python 3.12, FastAPI, SQLAlchemy + SQLite, bcrypt, httpx |
+| Media | ffmpeg / ffprobe, MediaMTX (RTMP + LL-HLS) |
+| Frontend | Vanilla JS (no framework), Tailwind CSS, hls.js |
+| Recorder | Python, PyQt6, ffmpeg |
+| Deploy | Docker Compose |
 
 ## Prerequisites
 
@@ -54,35 +148,9 @@ screenflix/
 - Nothing else for a Docker-based server setup - ffmpeg/ffprobe are baked
   into the server image.
 - For the optional native recorder: Python 3.11+ and `ffmpeg`/`ffprobe` on
-  `PATH` (see [section 4](#4-recorder-client-setup-optional)).
+  `PATH` (see [Recorder client setup](#recorder-client-setup-optional)).
 
-## 1. Server setup
-
-```bash
-git clone <this repo> screenflix && cd screenflix
-cp .env.example .env
-# edit .env: set ADMIN_PASSWORD and RTMP_PUBLISH_PASS to real random values
-# (python3 -c "import secrets; print(secrets.token_urlsafe(32))")
-docker compose up --build -d
-```
-
-- Web UI: `http://<server-host>:8000` (your server's LAN IP or hostname -
-  not "localhost", that's only correct if you're browsing from the server
-  itself).
-- First login is `ADMIN_USERNAME`/`ADMIN_PASSWORD` from `.env` - you'll be
-  forced to change that password immediately (a non-dismissable modal, not
-  just a suggestion: no other admin action works until you do). See
-  [Accounts, roles, and privacy](#2-accounts-roles-and-privacy) below for
-  what that account can do and how to add more people.
-- RTMP publish (from OBS or the recorder): `rtmp://<server-host>:1935/live/{stream_key}?user=<RTMP_PUBLISH_USER>&pass=<RTMP_PUBLISH_PASS>`
-
-Check it's healthy:
-
-```bash
-curl http://localhost:8000/healthz   # {"status": "ok"}
-```
-
-### Configuration reference (`.env`)
+## Configuration reference (`.env`)
 
 | Variable | Purpose |
 |---|---|
@@ -98,8 +166,8 @@ curl http://localhost:8000/healthz   # {"status": "ok"}
 ### Development without Docker
 
 Requires `ffmpeg`/`ffprobe` on `PATH` (see the per-OS install commands in
-[section 4](#4-recorder-client-setup-optional) - the same packages work for
-running the server locally).
+[Recorder client setup](#recorder-client-setup-optional) - the same
+packages work for running the server locally).
 
 ```bash
 scripts/dev.sh   # creates a venv, installs deps, runs uvicorn --reload on :8000
@@ -109,7 +177,7 @@ This skips MediaMTX entirely, so `/api/live` will just report no live
 streams; run `docker compose up mediamtx` alongside it if you need live
 streaming locally too.
 
-## 2. Accounts, roles, and privacy
+## Accounts, roles, and privacy
 
 Every account is either **admin** or **viewer**. There's no public sign-up -
 only an admin can create a viewer account, from the Users page (account
@@ -140,7 +208,7 @@ publish it:
 - **Live streams** - a stream is private the moment it starts, regardless
   of who's publishing to it. From the live page, an admin gets a
   Public/Private toggle for that specific stream key, at any time (even
-  before it's ever gone live) - see [Live streaming](#3-live-streaming) for
+  before it's ever gone live) - see [Live streaming](#live-streaming) for
   exactly what that gates.
 
 A viewer only ever sees public content. A private video or stream - or a
@@ -182,7 +250,7 @@ Both containers run as root, so no `chown`/UID mapping is needed for a bind
 mount - just make sure the host path exists and has enough free space before
 `docker compose up`.
 
-## 3. Live streaming
+## Live streaming
 
 MediaMTX runs LL-HLS (~1-3s glass-to-glass latency) and rejects anonymous
 RTMP publishing.
@@ -224,14 +292,14 @@ than it looks:
 - `/live/{key}` (the page itself) 404s for a viewer if the key is private
   or was never published - not just its data, the page route itself.
 - MediaMTX **never serves HLS to a browser directly**. The server proxies
-  every playlist and segment request through
-  `/api/live/{key}/hls/...`, re-checking visibility on *every single
-  request* (not just the initial page load) - so toggling a stream back to
-  private cuts off anyone already watching within one request, not "the
-  next time they reload." MediaMTX's HLS port (8888) and admin API (9997)
-  are not published to the host at all (see `docker-compose.yml`) -
-  reaching either from outside the Docker network is not possible, so this
-  proxy is the only path to live media, not just the recommended one.
+  every playlist and segment request through `/api/live/{key}/hls/...`,
+  re-checking visibility on *every single request* (not just the initial
+  page load) - so toggling a stream back to private cuts off anyone already
+  watching within one request, not "the next time they reload." MediaMTX's
+  HLS port (8888) and admin API (9997) are not published to the host at all
+  (see `docker-compose.yml`) - reaching either from outside the Docker
+  network is not possible, so this proxy is the only path to live media,
+  not just the recommended one.
 
 The stream appears in the web UI's "Live Now" section (for whoever can see
 it) within ~10s of going public, and always at
@@ -298,7 +366,7 @@ untouched:
   normal thumbnail/HLS pipeline like any other video - private by default,
   same as any new video.
 
-## 4. Recorder client setup (optional)
+## Recorder client setup (optional)
 
 The recorder needs Python 3.11+ and `ffmpeg`/`ffprobe` on `PATH`.
 
@@ -408,9 +476,9 @@ or a reverse proxy (Caddy/nginx/Traefik) terminating TLS in front of port
 8000 (and 1935 if you want remote OBS publishing too). Either way, flip
 `COOKIE_SECURE=true` once that TLS layer is in place. MediaMTX's HLS and
 admin API ports (8888/9997) are never published to the host at all, TLS or
-not - see [Live streaming](#3-live-streaming).
+not - see [Live streaming](#live-streaming).
 
-## 5. Acceptance checks
+## Acceptance checks
 
 - `docker compose up` on a clean Linux box brings up a working system with
   no manual steps beyond editing `.env`.
@@ -433,3 +501,7 @@ not - see [Live streaming](#3-live-streaming).
   whitelist regex before touching disk).
 - No secrets are committed - `.env` is gitignored; only `.env.example`
   (with placeholder values) is tracked.
+
+## License
+
+[MIT](LICENSE)
